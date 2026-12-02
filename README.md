@@ -27,11 +27,11 @@ src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for
 - [ChrisTitusTech/dcuo-wiki](https://github.com/ChrisTitusTech/dcuo-wiki) - 
 ### 🔨 My recent Pull Requests
 
+- [Update Live client bindings for November 24](https://github.com/RedGuides/openvanilla/pull/11) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
+- [Update Live for the November 24 client](https://github.com/RedGuides/eqlib/pull/9) on [RedGuides/eqlib](https://github.com/RedGuides/eqlib)
+- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5307) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5304) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [Harden DOT caster parsing and unregister window XML on unload](https://github.com/RedGuides/MQ2DPSAdv/pull/5) on [RedGuides/MQ2DPSAdv](https://github.com/RedGuides/MQ2DPSAdv)
-- [Bind app auth exchanges to client proof and pending login](https://github.com/ChrisTitusTech/3plates/pull/46) on [ChrisTitusTech/3plates](https://github.com/ChrisTitusTech/3plates)
-- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5262) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [Integrate WHOOP, offline fitness logs, and account-scoped appearance](https://github.com/ChrisTitusTech/3plates/pull/44) on [ChrisTitusTech/3plates](https://github.com/ChrisTitusTech/3plates)
 ### ⭐ Recent Stars
 
 - [DerpleDude/rgmercs](https://github.com/DerpleDude/rgmercs) - Lua version of RGMercs Script
