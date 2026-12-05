@@ -1,4 +1,774 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Chris Titus Tech</title><description>Having Fun with Technology</description><link>https://christitus.com/</link><language>en-US</language><item><title>Use Firecrawl to Keep Your Website Up to Date</title><link>https://christitus.com/firecrawl-agent-website-updates/</link><guid isPermaLink="true">https://christitus.com/firecrawl-agent-website-updates/</guid><description>&lt;p&gt;Keeping a website current takes more than fixing broken links. A tutorial can load perfectly while pointing readers to an old installer, an abandoned project, or instructions that no longer work.&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Chris Titus Tech</title><description>Having Fun with Technology</description><link>https://christitus.com/</link><language>en-US</language><item><title>Play Fortnite on Fedora Linux with EAC v2</title><link>https://christitus.com/play-fortnite-on-fedora-linux-with-eac-v2/</link><guid isPermaLink="true">https://christitus.com/play-fortnite-on-fedora-linux-with-eac-v2/</guid><description>&lt;p&gt;Fortnite&apos;s EAC Linux v2 beta runs the Windows game through Proton. On Fedora Workstation, enroll the Universal Blue signing key first, install the signed Open Gaming Collective (OGC) kernel with the EAC boot arguments, then enable Secure Boot and check the running system.&lt;/p&gt;
+
+&lt;p&gt;These commands target Fedora 45 Workstation on x86_64. Atomic desktops such as Silverblue use a different installation workflow. Before changing the boot configuration, save your disk-encryption recovery information and keep a working Fedora kernel in GRUB. Check the Fedora section of the &lt;a href=&quot;https://www.easy.ac/support/articles#linux-setup&quot;&gt;official EAC Linux setup guide&lt;/a&gt; for current requirements. If you use a Flatpak launcher, follow the guide&apos;s &lt;strong&gt;If using Flatpak&lt;/strong&gt; section for host permissions.&lt;/p&gt;
+&lt;h2&gt;1. Enroll the Universal Blue signing key&lt;/h2&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/eac-mok-enrollment.svg&quot; alt=&quot;The MOK workflow: download and verify the public certificate, choose a temporary password in mokutil, confirm enrollment in MOK Manager, then verify after reboot.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/images/2026/eac-mok-enrollment.svg&quot;&gt;Open the diagram at full size&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;On an existing Workstation install, run &lt;code&gt;sudo dnf upgrade --refresh&lt;/code&gt; and reboot into the updated Fedora kernel before starting enrollment.&lt;/p&gt;
+&lt;p&gt;Download the public certificate from Universal Blue. This is a public signing certificate, not a private key:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install mokutil openssl
+mkdir -p &quot;$HOME/eac-migration&quot;
+cd &quot;$HOME/eac-migration&quot;
+curl --fail --location \
+  https://raw.githubusercontent.com/ublue-os/akmods/main/certs/public_key.der \
+  --output ./ublue.der
+openssl x509 -inform DER -in ./ublue.der -noout -subject -fingerprint -sha256
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Our certificate had this SHA-256 fingerprint. Compare the full value with the current upstream certificate; investigate any change before trusting it:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;4E:5C:68:47:4C:B1:33:FD:89:84:D9:59:97:62:CE:CE:91:00:C3:E6:CD:8A:97:09:AE:AA:BD:85:DD:9E:70:D1
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Export existing MOKs before changing them:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;mkdir -p ./mok-before
+(cd ./mok-before &amp;amp;&amp;amp; sudo mokutil --export)
+sudo mokutil --list-enrolled
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Queue the new certificate:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mokutil --import ./ublue.der
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;This is where you set the MOK password.&lt;/strong&gt; After any normal sudo authentication, &lt;code&gt;mokutil&lt;/code&gt; asks for &lt;code&gt;input password&lt;/code&gt; and &lt;code&gt;input password again&lt;/code&gt;. Choose a temporary password you can enter using the firmware keyboard layout. It is separate from your Linux login password. Keep it available for the next reboot; do not put it in a command, script, or article screenshot.&lt;/p&gt;
+&lt;p&gt;Check the pending requests:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mokutil --list-new
+sudo mokutil --list-delete
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;At reboot, the blue &lt;strong&gt;MOK Manager&lt;/strong&gt; screen asks you to confirm the queued changes. Choose &lt;strong&gt;Enroll MOK&lt;/strong&gt;, inspect the certificate, continue, confirm, and enter the temporary password. Finish enrollment and boot back into Fedora.&lt;/p&gt;
+&lt;p&gt;After booting, confirm that the key is enrolled before installing the kernel:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo mokutil --test-key ./ublue.der
+sudo mokutil --list-enrolled
+sudo mokutil --list-new
+sudo mokutil --list-delete
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;2. Install the signed OGC kernel and add the EAC v2 boot arguments&lt;/h2&gt;
+&lt;p&gt;Universal Blue publishes the signed kernel RPMs in its &lt;a href=&quot;https://github.com/ublue-os/akmods&quot;&gt;akmods image repository&lt;/a&gt;. The Fedora 45 image below is pinned to the build used in this guide. Follow the repository&apos;s &lt;a href=&quot;https://github.com/ublue-os/akmods#verification&quot;&gt;image verification instructions&lt;/a&gt; before installing packages from it. If your machine depends on out-of-tree modules, prepare the matching signed modules before switching kernels. See &lt;a href=&quot;#troubleshooting&quot;&gt;Troubleshooting&lt;/a&gt; for the driver migration.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo dnf install podman sbsigntools grubby
+mkdir -p ogc-kernel
+extra_image=ghcr.io/ublue-os/akmods-extra@sha256:58c7e8dada0b9798f218dc60f584e9e55e298ea211085be9c3b6f5c7916d784c
+podman pull &quot;$extra_image&quot;
+extra_container=$(podman create &quot;$extra_image&quot; /bin/true)
+podman cp &quot;$extra_container:/kernel-rpms/.&quot; ./ogc-kernel/
+podman rm &quot;$extra_container&quot;
+sudo dnf --setopt=installonly_limit=0 install ./ogc-kernel/kernel-core-*.rpm \
+  ./ogc-kernel/kernel-modules-*.rpm ./ogc-kernel/kernel-7*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Check that the installed kernel is signed by the key enrolled in step 1. Continue once &lt;code&gt;sbverify&lt;/code&gt; reports &lt;code&gt;Signature verification OK&lt;/code&gt;.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;kernel=/boot/vmlinuz-7.3.6-ogc3.1.fc45.x86_64
+openssl x509 -inform DER -in ./ublue.der -out ./ublue.pem
+sudo sbverify --cert ./ublue.pem &quot;$kernel&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/eac-boot-chain.svg&quot; alt=&quot;The verified trust chain runs from UEFI Secure Boot through Fedora shim and GRUB to the Universal Blue-signed OGC kernel and signed device drivers; EAC also checks TPM measurements, IOMMU, lockdown, kexec, and BPF.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/images/2026/eac-boot-chain.svg&quot;&gt;Open the diagram at full size&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Back up the selected boot entry before changing it. Apply these arguments to the tested OGC kernel, leaving older kernel entries unchanged:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo cp -a /boot/loader &quot;$HOME/eac-migration/loader-before-eac&quot;
+sudo grubby --update-kernel=&quot;$kernel&quot; \
+  --args=&quot;lockdown=integrity sysctl.kernel.kexec_load_disabled=1 iommu.passthrough=0 intel_iommu=on&quot;
+sudo grubby --set-default &quot;$kernel&quot;
+sudo grubby --info=DEFAULT
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;lockdown=integrity&lt;/code&gt; restricts kernel tampering. The &lt;code&gt;sysctl&lt;/code&gt; boot argument disables kexec before userspace starts. &lt;code&gt;iommu.passthrough=0&lt;/code&gt; selects translated DMA rather than bypassing the IOMMU. These arguments are documented in the &lt;a href=&quot;https://docs.kernel.org/admin-guide/kernel-parameters.html&quot;&gt;Linux kernel parameter reference&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Fortnite compatibility requirement:&lt;/strong&gt; Include &lt;code&gt;intel_iommu=on&lt;/code&gt; even on AMD systems. The Intel-specific flag does not configure the AMD IOMMU, but Fortnite still requires it in the kernel command line. Keep the actual AMD IOMMU enabled in firmware and retain &lt;code&gt;iommu.passthrough=0&lt;/code&gt;; the Intel flag does not replace those settings.&lt;/p&gt;
+&lt;h2&gt;3. Enable Secure Boot, reboot, and verify&lt;/h2&gt;
+&lt;p&gt;In UEFI, enable Secure Boot, TPM 2.0, and IOMMU. Firmware may label the TPM as Intel PTT or AMD fTPM and the IOMMU as Intel VT-d or AMD IOMMU. Save the settings and boot the OGC entry. Leave the TPM contents and existing firmware keys intact.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;uname -r
+cat /proc/cmdline
+mokutil --sb-state
+cat /sys/kernel/security/lockdown
+sysctl kernel.kexec_load_disabled
+cat /sys/kernel/security/lsm
+cat /sys/class/tpm/tpm0/tpm_version_major
+sudo journalctl -b -k | grep -Ei &apos;Default domain type|Interrupt remapping&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Compare &lt;code&gt;uname -r&lt;/code&gt; with the OGC release from step 2 and check that all four arguments appear in &lt;code&gt;/proc/cmdline&lt;/code&gt;. Look for Secure Boot enabled, &lt;code&gt;[integrity]&lt;/code&gt; in the lockdown output, a kexec value of &lt;code&gt;1&lt;/code&gt;, and &lt;code&gt;bpf&lt;/code&gt; in the active LSM list. The TPM should report version &lt;code&gt;2&lt;/code&gt; and the IOMMU boot log should show a translated default domain.&lt;/p&gt;
+&lt;p&gt;To inspect measured boot, install &lt;code&gt;tpm2-tools&lt;/code&gt; and decode the firmware event log:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Look for the kernel and its arguments in the measured boot log. These checks establish the host configuration. EAC makes its own attestation decision when you launch the game.&lt;/p&gt;
+&lt;h2&gt;Install and launch Fortnite&lt;/h2&gt;
+&lt;p&gt;Once the official Fedora setup is complete, follow the &lt;a href=&quot;https://launcher.epicgames.com/&quot;&gt;Epic Games Launcher link in Epic&apos;s announcement&lt;/a&gt; for the current Linux installation instructions. Sign in to your Epic account and install Fortnite through the launcher. The game itself remains the Windows build running through Proton.&lt;/p&gt;
+&lt;p&gt;On the first protected launch, Epic says you will be prompted to install its anti-cheat systemd service. Complete that official prompt. Do not download a replacement anti-cheat installer from a forum or run the game launcher as root.&lt;/p&gt;
+&lt;p&gt;Launch the game and test an ordinary supported match. Reaching the launcher or lobby alone is not evidence that a full match works. Tournament play remains outside the Linux beta&apos;s supported scope.&lt;/p&gt;
+&lt;h2&gt;What changed&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta&quot;&gt;Epic&apos;s launch announcement&lt;/a&gt; confirms that the Windows version runs through Proton and directs players to the Epic Games Launcher. This is a beta, and tournaments are not supported yet.&lt;/p&gt;
+&lt;p&gt;EAC Linux v2 does &lt;strong&gt;not&lt;/strong&gt; install a separate kernel module. It uses Linux&apos;s existing security features, eBPF programs, and a systemd service that runs while the protected game is running. You still need a trusted kernel and trusted drivers: changing the anti-cheat implementation does not remove those requirements.&lt;/p&gt;
+&lt;h2&gt;Windows EAC versus Linux EAC v2&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2&quot;&gt;Epic describes&lt;/a&gt; a Windows kernel driver and a Linux systemd service with eBPF logic. Epic also says the Windows driver starts with the protected game and stops when it exits. Linux is not the only platform where EAC is intended to stop after play.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Detail&lt;/th&gt;
+&lt;th&gt;Windows EAC&lt;/th&gt;
+&lt;th&gt;Linux EAC v2&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Kernel integration&lt;/td&gt;
+&lt;td&gt;EAC&apos;s own kernel-mode driver&lt;/td&gt;
+&lt;td&gt;eBPF programs using kernel-provided interfaces; no separate EAC kernel module&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Execution limits&lt;/td&gt;
+&lt;td&gt;Kernel-driver APIs and Windows platform protections&lt;/td&gt;
+&lt;td&gt;BPF verifier, program-type rules, permitted helpers, and attachment points&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Runtime protection&lt;/td&gt;
+&lt;td&gt;Driver works with the anti-cheat&apos;s other components&lt;/td&gt;
+&lt;td&gt;Privileged service and eBPF logic, including BPF LSM support&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Shutdown&lt;/td&gt;
+&lt;td&gt;Epic says its driver stops when the game exits&lt;/td&gt;
+&lt;td&gt;Epic says its service stops&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Privacy conclusion&lt;/td&gt;
+&lt;td&gt;Driver architecture alone does not establish collection scope&lt;/td&gt;
+&lt;td&gt;eBPF architecture alone does not establish collection scope&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;What the Windows kernel driver can do&lt;/h3&gt;
+&lt;p&gt;A normal Windows application runs in user mode, with operating-system protections separating it from kernel memory. A kernel-mode driver operates with much greater privilege. &lt;a href=&quot;https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode&quot;&gt;Microsoft&apos;s driver documentation&lt;/a&gt; explains that kernel-mode code shares the kernel&apos;s address space and is not isolated from the operating system or other kernel drivers. A faulty kernel driver can corrupt kernel data or crash Windows.&lt;/p&gt;
+&lt;p&gt;That privileged position lets an anti-cheat driver participate in protection and inspection beyond an ordinary application. It does not mean Windows imposes no restrictions, or that EAC uses every capability available to a driver. The exact callbacks, memory inspection, and telemetry used by a particular EAC build cannot be established from the fact that it has a driver.&lt;/p&gt;
+&lt;h3&gt;How Linux eBPF differs&lt;/h3&gt;
+&lt;p&gt;An eBPF program is loaded through Linux&apos;s BPF interfaces rather than installed as an ordinary loadable kernel module. Before accepting it, the &lt;a href=&quot;https://docs.kernel.org/bpf/verifier.html&quot;&gt;BPF verifier&lt;/a&gt; checks matters such as pointer types, memory-access bounds, initialized data, and permitted function calls. The available context and helpers depend on the program type. This is a defined execution model, rather than giving the program the same general execution freedom as a conventional kernel module.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;eBPF still executes in the kernel.&lt;/strong&gt; It is not merely a userspace monitoring application. Its access depends on the hook, program type, permitted operations, and loader privileges. Verification is a program-safety mechanism, not a promise that monitoring is harmless or that no kernel vulnerability can exist.&lt;/p&gt;
+&lt;p&gt;For access control, Linux exposes &lt;strong&gt;BPF LSM&lt;/strong&gt; hooks. These allow privileged software to attach policy to security decisions and, where the hook permits, deny an operation as well as observe it. The &lt;a href=&quot;https://docs.kernel.org/bpf/prog_lsm.html&quot;&gt;kernel&apos;s LSM BPF documentation&lt;/a&gt; shows an example that rejects a memory-protection change. That example explains the mechanism; it is not a claim that EAC uses that exact hook or policy.&lt;/p&gt;
+&lt;p&gt;Epic specifically describes using BPF LSM to help prevent other processes from reading or writing protected game memory and to monitor for cheating. The signed kernel, measured boot, lockdown, and IOMMU settings support the integrity of that environment. They do not turn the anti-cheat service into an unprivileged application or restrict all its activity to eBPF.&lt;/p&gt;
+&lt;h3&gt;What stops when Fortnite closes?&lt;/h3&gt;
+&lt;p&gt;Do not infer cleanup solely from a service showing &lt;code&gt;inactive&lt;/code&gt;. BPF program lifetime depends on references and attachment ownership: some attachments can outlive the process that created them, as the &lt;a href=&quot;https://man7.org/linux/man-pages/man2/bpf.2.html&quot;&gt;Linux BPF system-call documentation&lt;/a&gt; explains. Compare the relevant programs and attachments before launch, during play, and after exit. Other legitimate software may also use BPF, so an unrelated remaining program is not evidence that EAC stayed active.&lt;/p&gt;
+&lt;p&gt;Stopping monitoring also does not undo data already collected or transmitted during the session. Establishing collection scope, retention, or whether Linux collects less than Windows would require separate evidence about EAC&apos;s implementation and data handling.&lt;/p&gt;
+&lt;h2&gt;What this means for Linux gaming&lt;/h2&gt;
+&lt;p&gt;Fortnite&apos;s beta is a meaningful change, but it comes with a more constrained boot environment. Stock Fedora signing is a useful foundation; custom kernels and locally signed drivers need closer attention. EAC v2 support also does not automatically enable every other EAC game. Epic plans to open the new implementation to other developers after validating it with Fortnite.&lt;/p&gt;
+&lt;h2&gt;Troubleshooting&lt;/h2&gt;
+&lt;h3&gt;If EAC rejects the system&lt;/h3&gt;
+&lt;p&gt;Record the exact error, then work through the failed requirement rather than changing several settings at once:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Secure Boot or signing error:&lt;/strong&gt; Verify the running Fedora kernel, boot chain, loaded modules, and enrolled MOKs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;IOMMU error:&lt;/strong&gt; Check both firmware settings and the kernel configuration required by the official guide. Remove conflicting passthrough configuration only after understanding its purpose.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lockdown, BPF, or kexec error:&lt;/strong&gt; Recheck the Fedora setup instructions and reboot before testing again.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Flatpak integration error:&lt;/strong&gt; Follow the separate Flatpak section of the official support page.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Epic says a system that fails these requirements receives an error rather than an automatic cheating ban merely for attempting to start the game.&lt;/p&gt;
+&lt;h3&gt;Check the running system&lt;/h3&gt;
+&lt;p&gt;For a quick overview, paste this command into Bash:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;echo -e &quot;Secure Boot: $(mokutil --sb-state 2&amp;gt;/dev/null || bootctl status 2&amp;gt;/dev/null | grep -i &apos;Secure Boot&apos; | xargs || echo &apos;Unknown&apos;)\nTPM 2.0: $([ -c /dev/tpmrm0 ] &amp;amp;&amp;amp; echo &apos;Present&apos; || echo &apos;Missing&apos;)\nLockdown: $(cat /sys/kernel/security/lockdown 2&amp;gt;/dev/null || echo &apos;Unavailable&apos;)\nSig Enforce: $(cat /sys/module/module/parameters/sig_enforce 2&amp;gt;/dev/null || echo &apos;N&apos;)\nkexec Disabled: $(cat /proc/sys/kernel/kexec_load_disabled 2&amp;gt;/dev/null || echo &apos;0&apos;)\nBPF LSM: $(grep -qw bpf /sys/kernel/security/lsm 2&amp;gt;/dev/null &amp;amp;&amp;amp; echo &apos;Active&apos; || echo &apos;Inactive&apos;)\nIOMMU Mode: $(cat /sys/kernel/iommu_groups/0/type 2&amp;gt;/dev/null || echo &apos;Disabled&apos;)&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This is a diagnostic summary, not a complete EAC verifier. The TPM line checks for a device, not its version or measured boot. An unavailable file may reflect permissions rather than a missing feature. &lt;code&gt;Sig Enforce: N&lt;/code&gt; does not by itself mean unsigned modules are permitted: lockdown can enforce module signatures separately. The IOMMU line inspects group 0 only; confirm the boot log too. No shell command here proves that EAC accepts the machine.&lt;/p&gt;
+&lt;h3&gt;NVIDIA and custom signing keys&lt;/h3&gt;
+&lt;p&gt;This is the part to check before spending time downloading Fortnite. A driver can work with Fedora Secure Boot and still fail EAC&apos;s stricter trust requirements.&lt;/p&gt;
+&lt;p&gt;Epic requires out-of-tree modules to be built by an organization and signed with a recognized key. A locally generated Machine Owner Key used for an akmods driver is not automatically recognized. Epic also says every enrolled MOK must be recognized because shim normally trusts those keys for kernel modules, even when they were not used to boot.&lt;/p&gt;
+&lt;p&gt;Do not assume enrolling your own key solves an EAC rejection. Check your driver&apos;s signing source against Epic&apos;s requirements. Do not remove an existing MOK without understanding which drivers depend on it, or your graphics and other hardware may stop working.&lt;/p&gt;
+&lt;h3&gt;Fedora 45 test hardware&lt;/h3&gt;
+&lt;p&gt;Our test machine started with Fedora 45, an RTX 4070 SUPER, NVIDIA 620.70.06 from RPM Fusion, and Secure Boot disabled. The NVIDIA module had a local signing identity. It also used locally built &lt;code&gt;evdi&lt;/code&gt; for DisplayLink and &lt;code&gt;sc0710&lt;/code&gt; for a capture card.&lt;/p&gt;
+&lt;p&gt;Changing only the NVIDIA driver would leave two more out-of-tree modules to address. EAC checks loaded modules beyond the GPU driver.&lt;/p&gt;
+&lt;h3&gt;Use a matching signed kernel and module set&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/ublue-os/akmods&quot;&gt;Universal Blue&apos;s akmods project&lt;/a&gt; publishes prebuilt modules and cached kernel packages. Its NVIDIA open-module build supports RTX 40-series GPUs. At the time of this setup, the stock Fedora build targeted &lt;code&gt;7.3.6-300.fc45.x86_64&lt;/code&gt;, but the signed DisplayLink and capture-card builds were available in its &lt;strong&gt;OGC&lt;/strong&gt; extra-module image instead.&lt;/p&gt;
+&lt;p&gt;That required a matching set for &lt;code&gt;7.3.6-ogc3.1.fc45.x86_64&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The OGC kernel repackaged and signed by Universal Blue.&lt;/li&gt;
+&lt;li&gt;NVIDIA 620.85.02 open kernel modules and matching NVIDIA userspace libraries.&lt;/li&gt;
+&lt;li&gt;Signed &lt;code&gt;evdi&lt;/code&gt; 1.15.1, &lt;code&gt;libevdi&lt;/code&gt;, and DisplayLink userspace 6.4.0.&lt;/li&gt;
+&lt;li&gt;Signed &lt;code&gt;sc0710&lt;/code&gt; and its matching support package.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;This remains Fedora userspace with an additional kernel. It is a more involved setup than stock Fedora, and should not be presented as a requirement for AMD or Intel graphics systems without these extra devices.&lt;/p&gt;
+&lt;p&gt;The kernel&apos;s signature was checked against Universal Blue&apos;s public certificate with &lt;code&gt;sbverify&lt;/code&gt;; it reported &lt;code&gt;Signature verification OK&lt;/code&gt;. The extracted &lt;code&gt;evdi&lt;/code&gt; and &lt;code&gt;sc0710&lt;/code&gt; modules reported &lt;code&gt;ublue kernel&lt;/code&gt; as their signer. Module signer text alone does not prove EAC acceptance.&lt;/p&gt;
+&lt;h3&gt;Back up before replacing packages&lt;/h3&gt;
+&lt;p&gt;Keep another way to access the machine and save disk-encryption recovery information. An older kernel alone is not a complete rollback: its NVIDIA module still needs matching userspace libraries.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;mkdir -p &quot;$HOME/eac-migration&quot;
+rpm -qa &amp;gt; &quot;$HOME/eac-migration/packages-before.txt&quot;
+sudo cp -a /boot/loader &quot;$HOME/eac-migration/loader-before&quot;
+sudo cp -a /etc/yum.repos.d &quot;$HOME/eac-migration/repos-before&quot;
+sudo cp -a /etc/dracut.conf.d &quot;$HOME/eac-migration/dracut-before&quot;
+mkdir -p &quot;$HOME/eac-migration/rpmfusion-recovery&quot;
+dnf download --resolve --alldeps --destdir=&quot;$HOME/eac-migration/rpmfusion-recovery&quot; \
+  xorg-x11-drv-nvidia akmod-nvidia xorg-x11-drv-nvidia-cuda \
+  xorg-x11-drv-nvidia-libs.i686
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The download command saves the repository&apos;s available recovery versions, which may differ from the currently installed version. Review that inventory before relying on it. Keep the old kernel entries and don&apos;t remove the working driver until the replacement packages are ready.&lt;/p&gt;
+&lt;h3&gt;Download the signed OGC package set&lt;/h3&gt;
+&lt;p&gt;These are the exact immutable Universal Blue image digests used for this setup. They are a historical working set, not a command to install the newest kernel indefinitely. Check upstream for a newer matching signed set when following this later.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install podman skopeo mokutil sbsigntools
+mkdir -p &quot;$HOME/eac-migration/ogc-nvidia&quot; &quot;$HOME/eac-migration/ogc-extra&quot; \
+  &quot;$HOME/eac-migration/ogc-kernel&quot;
+cd &quot;$HOME/eac-migration&quot;
+
+nvidia_image=ghcr.io/ublue-os/akmods-nvidia-open@sha256:c4ebd60246cc68f5767731fe3e6522766d6e5a2ff4d28cd2a3e4a3989cb27027
+extra_image=ghcr.io/ublue-os/akmods-extra@sha256:58c7e8dada0b9798f218dc60f584e9e55e298ea211085be9c3b6f5c7916d784c
+podman pull &quot;$nvidia_image&quot;
+podman pull &quot;$extra_image&quot;
+nvidia_container=$(podman create &quot;$nvidia_image&quot; /bin/true)
+extra_container=$(podman create &quot;$extra_image&quot; /bin/true)
+podman cp &quot;$nvidia_container:/rpms/.&quot; ./ogc-nvidia/
+podman cp &quot;$extra_container:/rpms/.&quot; ./ogc-extra/
+podman cp &quot;$extra_container:/kernel-rpms/.&quot; ./ogc-kernel/
+podman rm &quot;$nvidia_container&quot; &quot;$extra_container&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The containers are only used to extract RPMs; no image code is started. A digest pins downloaded bytes, while provenance and signing-key trust still need verification. Universal Blue documents its image-signature verification in the &lt;a href=&quot;https://github.com/ublue-os/akmods#verification&quot;&gt;akmods README&lt;/a&gt;. Inspect package names, versions, and dependencies before installation:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;rpm -qp --queryformat &apos;%{NAME} %{VERSION}-%{RELEASE}.%{ARCH}\n&apos; \
+  ./ogc-kernel/*.rpm ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The open NVIDIA build fits this RTX 4070 SUPER. Do not use it blindly for older GPUs: check Universal Blue&apos;s hardware support list first.&lt;/p&gt;
+&lt;h3&gt;Replace RPM Fusion NVIDIA and install OGC&lt;/h3&gt;
+&lt;p&gt;The NVIDIA userspace RPMs come from the same image as the signed module. Keep their versions together. We enabled negativo17&apos;s NVIDIA repository only for dependencies such as &lt;code&gt;nvidia-driver-selinux&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;curl --fail --location https://negativo17.org/repos/fedora-nvidia.repo \
+  --output ./fedora-nvidia.repo
+sed &apos;s/^enabled=1/enabled=0/&apos; ./fedora-nvidia.repo &amp;gt; ./eac-fedora-nvidia.repo
+sudo install -m 644 ./eac-fedora-nvidia.repo /etc/yum.repos.d/eac-fedora-nvidia.repo
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Review the transaction first. On this computer, switching packages removed the RPM Fusion &lt;code&gt;xorg-x11-drv-nvidia&lt;/code&gt; stack and installed the matching &lt;code&gt;nvidia-driver&lt;/code&gt; packages. &lt;code&gt;--allowerasing&lt;/code&gt; can remove conflicts, so read every removal rather than accepting an unexpected desktop or application removal.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --enable-repo=fedora-nvidia --setopt=installonly_limit=0 \
+  install --assumeno --allowerasing \
+  ./ogc-kernel/kernel-core-*.rpm \
+  ./ogc-kernel/kernel-modules-*.rpm \
+  ./ogc-kernel/kernel-7*.rpm \
+  ./ogc-nvidia/nvidia/*.rpm \
+  ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Once the preview matches the intended replacement, repeat that command without &lt;code&gt;--assumeno&lt;/code&gt; and confirm interactively. &lt;code&gt;installonly_limit=0&lt;/code&gt; preserves the old kernels during this transaction; check &lt;code&gt;/boot&lt;/code&gt; has enough space first.&lt;/p&gt;
+&lt;p&gt;If you already installed Universal Blue&apos;s stock-Fedora NVIDIA kmod as an intermediate step, its RPM may have the same name and version as the OGC build despite containing modules for a different kernel. An ordinary install can skip it as already installed. Replace that intermediate package explicitly:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 reinstall ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;After the replacement succeeds, remove the competing local NVIDIA build source:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 remove --no-autoremove \
+  akmod-nvidia xorg-x11-drv-nvidia-kmodsrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;Keep DisplayLink and the capture card working&lt;/h3&gt;
+&lt;p&gt;This machine also needed signed &lt;code&gt;evdi&lt;/code&gt; and &lt;code&gt;sc0710&lt;/code&gt; modules. Skip this section if you do not use those devices. The OGC extra image contains other drivers too; install only the ones you need.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 install --assumeno \
+  ./ogc-extra/kmods/kmod-evdi*.rpm \
+  ./ogc-extra/kmods/kmod-sc0710*.rpm \
+  ./ogc-extra/extra/libevdi*.rpm \
+  ./ogc-extra/extra/displaylink*.rpm \
+  ./ogc-extra/extra/sc0710*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Review, then repeat without &lt;code&gt;--assumeno&lt;/code&gt;. DisplayLink 6.4.0 replaced our older DKMS-based package and changed its service name:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo systemctl enable displaylink.service
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The old &lt;code&gt;sc0710&lt;/code&gt; DKMS source was still registered. We retained it for recovery but disabled automatic rebuilding so it would not replace the signed module. If you have that same old DKMS setup, back up any existing override before setting:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mkdir -p /etc/dkms
+sudoedit /etc/dkms/sc0710.conf
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;AUTOINSTALL=&quot;no&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;A local DKMS build is not a substitute for a module signed by a recognized organization. Missing development-file errors from the old build hook do not mean the new prebuilt module needs compiling; verify the installed module instead.&lt;/p&gt;
+&lt;h3&gt;An unrecognized MOK remains enrolled&lt;/h3&gt;
+&lt;p&gt;Our computer also had an &lt;strong&gt;Arch Secure Boot&lt;/strong&gt; MOK. EAC requires all MOKs to be recognized, so we queued removal of that specific certificate after replacing the drivers. Inspect each exported file to identify yours:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;openssl x509 -inform DER -in ./mok-before/MOK-0001.der -noout -subject -fingerprint -sha256
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The filename is an example, not a fixed identity. Only after identifying the unwanted certificate and checking its dependents, run &lt;code&gt;sudo mokutil --delete&lt;/code&gt; with that file&apos;s actual path. It asks for a confirmation password too. We used the same temporary password for both requests. Keep Fedora&apos;s certificate; do not use a blanket MOK reset.&lt;/p&gt;
+&lt;p&gt;Confirm the queued deletion in MOK Manager on reboot. Check the enrolled keys and pending requests again as in step 1.&lt;/p&gt;
+&lt;h3&gt;NVIDIA modules missing from the boot image&lt;/h3&gt;
+&lt;p&gt;Check the installed module identities too:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer nvidia
+modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer evdi
+modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer sc0710
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;All three reported &lt;code&gt;ublue kernel&lt;/code&gt;. Signer text is useful inspection evidence; successful loading with Secure Boot enforced is the stronger runtime check.&lt;/p&gt;
+&lt;p&gt;The NVIDIA package omitted its modules from the initramfs by default. We used this user-owned override, after backing up any existing file at that path:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudoedit /etc/dracut.conf.d/99-eac-nvidia.conf
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;omit_drivers=&quot;&quot;
+force_drivers+=&quot; nvidia nvidia_drm nvidia_modeset nvidia_uvm &quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Clearing &lt;code&gt;omit_drivers&lt;/code&gt; also clears other earlier driver omissions; inspect your existing dracut configuration before copying this override. Build the image only after the matching NVIDIA kmod is installed:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dracut --force --kver 7.3.6-ogc3.1.fc45.x86_64
+sudo grubby --set-default /boot/vmlinuz-7.3.6-ogc3.1.fc45.x86_64
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We initially hit a missing-NVIDIA-module error when the kernel install ran before its matching module was installed. Reinstalling the correct OGC kmod and rebuilding the initramfs resolved it.&lt;/p&gt;
+&lt;p&gt;Our AMD system already had IOMMU enabled in firmware and BPF in its active LSM list, so no replacement &lt;code&gt;lsm=&lt;/code&gt; list was needed. Other hardware or kernels may need additional configuration; these arguments cannot enable missing firmware features.&lt;/p&gt;
+&lt;p&gt;First boot the signed OGC set with Secure Boot still off if you are migrating from a working unsigned setup. Confirm NVIDIA, DisplayLink, and capture work. Then reboot into UEFI, enable Secure Boot, and boot the same OGC entry. Keep TPM 2.0 and IOMMU enabled. Do not clear the TPM or reset firmware keys.&lt;/p&gt;
+&lt;h3&gt;What passed on this computer&lt;/h3&gt;
+&lt;p&gt;After the Secure Boot reboot, these checks passed:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Check&lt;/th&gt;
+&lt;th&gt;Observed result&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Running kernel&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;7.3.6-ogc3.1.fc45.x86_64&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Secure Boot&lt;/td&gt;
+&lt;td&gt;Enabled&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Lockdown&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;none [integrity] confidentiality&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Kexec&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;kernel.kexec_load_disabled = 1&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Active LSMs&lt;/td&gt;
+&lt;td&gt;Includes &lt;code&gt;bpf&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;TPM&lt;/td&gt;
+&lt;td&gt;Version 2; measured boot log records the kernel and arguments&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;IOMMU&lt;/td&gt;
+&lt;td&gt;Translated domain; interrupt remapping enabled&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;NVIDIA&lt;/td&gt;
+&lt;td&gt;RTX 4070 SUPER, driver 620.85.02&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;DisplayLink&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;evdi&lt;/code&gt; loaded; &lt;code&gt;displaylink.service&lt;/code&gt; running&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Capture card&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;sc0710&lt;/code&gt; loaded; capture sessions logged without overruns&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;MOKs&lt;/td&gt;
+&lt;td&gt;Fedora and Universal Blue&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Use these commands after your own reboot:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;uname -r
+mokutil --sb-state
+cat /sys/kernel/security/lockdown
+cat /sys/kernel/security/lsm
+sysctl kernel.kexec_load_disabled
+cat /sys/class/tpm/tpm0/tpm_version_major
+nvidia-smi
+systemctl status displaylink.service
+sudo journalctl -b -k | rg &apos;Default domain type|Interrupt remapping&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;These results verify host configuration, not EAC&apos;s final attestation decision. The EAC shutdown behavior was observed on this machine: its monitoring hooks were removed when Fortnite closed, but a complete Fortnite match remains unverified.&lt;/p&gt;
+&lt;h3&gt;Monitor layout and Wi-Fi after switching kernels&lt;/h3&gt;
+&lt;p&gt;Our dwm-titus layout reset after the driver change. We restored its saved display profile before positioning the DisplayLink Elgato output. This returned DP-0 to primary at 2560x1440 and 164.83 Hz, with HDMI above it and Elgato to its right. The layout persisted after reboot. This is a desktop configuration fix, not an EAC requirement.&lt;/p&gt;
+&lt;p&gt;The Intel AX210 also reported missing &lt;code&gt;iwlwifi-ty-a0-gf-a0-89.ucode&lt;/code&gt;. Fedora provides it in a separate package:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install iwlwifi-mvm-firmware
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The package was installed and the requested firmware file is present. Wi-Fi still needs a driver reload or reboot to verify it starts; Ethernet was working throughout.&lt;/p&gt;
+&lt;h3&gt;Updates and recovery&lt;/h3&gt;
+&lt;p&gt;Prebuilt modules must match the kernel. We temporarily version-locked the kernel and driver packages so normal updates could not separate the working set. GPU firmware remained unlocked. These locks defer security fixes too: review new signed builds promptly, replace the complete matched set, and revise the locks rather than leaving this snapshot pinned indefinitely.&lt;/p&gt;
+&lt;p&gt;Before resuming normal updates, create the locks. &lt;a href=&quot;https://dnf5.readthedocs.io/en/latest/commands/versionlock.8.html&quot;&gt;DNF5 versionlock&lt;/a&gt; prefers installed versions when resolving a package name. Filter out uninstalled optional packages so it does not lock a repository version instead. These commands add locks without clearing existing rules. Inspect the initial list first: if any managed package name below already has custom ranges or exclusions, back up &lt;code&gt;/etc/dnf/versionlock.toml&lt;/code&gt; and reconcile those rules before continuing. Adding a precise version does not override a broader existing allowance. Do not apply this generic procedure over custom rules without preserving their intent:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo dnf versionlock list
+
+eac_packages=()
+for package in \
+  kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra \
+  nvidia-driver nvidia-driver-common nvidia-driver-libs nvidia-driver-cuda \
+  nvidia-driver-cuda-libs nvidia-driver-selinux nvidia-kmod-common \
+  nvidia-modprobe nvidia-persistenced nvidia-settings nvidia-libXNVCtrl \
+  nvidia-xconfig libnvidia-fbc xorg-x11-nvidia kmod-nvidia \
+  kmod-evdi libevdi displaylink kmod-sc0710 sc0710; do
+  if rpm -q &quot;$package&quot; &amp;gt;/dev/null 2&amp;gt;&amp;amp;1; then
+    eac_packages+=(&quot;$package&quot;)
+  fi
+done
+printf &apos;%s\n&apos; &quot;${eac_packages[@]}&quot; &amp;gt; ./locked-packages.txt
+sudo dnf versionlock add &quot;${eac_packages[@]}&quot;
+sudo dnf versionlock list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Check the final list includes the installed OGC kernel, matching NVIDIA libraries and module, and any optional drivers you installed. &lt;code&gt;nvidia-gpu-firmware&lt;/code&gt; is deliberately absent from this list. Keep &lt;code&gt;locked-packages.txt&lt;/code&gt; as the package-name manifest for this setup.&lt;/p&gt;
+&lt;p&gt;When a newer complete signed set is available, download and inspect it first. Extract each new set into a fresh, empty staging directory, not the original &lt;code&gt;ogc-*&lt;/code&gt; directories. Keep the previous RPMs separately for recovery. Adapt the working directory in the download and installation blocks to that new staging directory so their &lt;code&gt;./ogc-*&lt;/code&gt; globs match only the new set; never combine old and new RPMs in an installation directory. Keep &lt;code&gt;locked-packages.txt&lt;/code&gt; in the original migration directory. Then remove locks only for the names in this manifest, preserving rules for other packages. &lt;code&gt;versionlock delete&lt;/code&gt; removes every rule for each named package, including exclusions. If you maintain custom rules for those same names, preserve and reconcile them explicitly rather than using this generic deletion step:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+mapfile -t eac_packages &amp;lt; ./locked-packages.txt
+sudo dnf versionlock delete &quot;${eac_packages[@]}&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Do not run an ordinary system upgrade while this set is unlocked. Return to the fresh staging directory before running the installation commands. Install the reviewed matching kernel, NVIDIA userspace, and required signed modules together using the installation steps above with the new artifacts. Adjust kernel-version paths, verify signatures, rebuild the initramfs, and select the new kernel. Repeat the lock-creation block immediately after installation to pin the newly installed versions, then reboot and repeat the host and hardware checks. Never pin a partially updated combination. If any required optional-driver installation fails, either complete that installation or restore the entire previous matched kernel, NVIDIA, and device-driver set before adding locks and resuming other updates. Verify the final lock list contains only the intended allowances for managed names; a leftover broad range can defeat the pin. Never use &lt;code&gt;versionlock clear&lt;/code&gt; for this procedure; it would remove unrelated protections too.&lt;/p&gt;
+&lt;p&gt;If boot fails, an older entry remains available in GRUB, but restoring the old NVIDIA stack may also require the cached RPM Fusion packages and disabling Secure Boot for locally signed modules. Review a recovery &lt;code&gt;dnf install --allowerasing&lt;/code&gt; transaction before accepting it. Our backups were saved under &lt;code&gt;/var/lib/eac-driver-migration/&lt;/code&gt;; the reader commands above use &lt;code&gt;$HOME/eac-migration/&lt;/code&gt;. The full rollback has not been tested.&lt;/p&gt;
+</description><pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Fortnite&apos;s EAC Linux v2 beta runs the Windows game through Proton. On Fedora Workstation, enroll the Universal Blue signing key first, install the signed Open Gaming Collective (OGC) kernel with the EAC boot arguments, then enable Secure Boot and check the running system.&lt;/p&gt;
+
+&lt;p&gt;These commands target Fedora 45 Workstation on x86_64. Atomic desktops such as Silverblue use a different installation workflow. Before changing the boot configuration, save your disk-encryption recovery information and keep a working Fedora kernel in GRUB. Check the Fedora section of the &lt;a href=&quot;https://www.easy.ac/support/articles#linux-setup&quot;&gt;official EAC Linux setup guide&lt;/a&gt; for current requirements. If you use a Flatpak launcher, follow the guide&apos;s &lt;strong&gt;If using Flatpak&lt;/strong&gt; section for host permissions.&lt;/p&gt;
+&lt;h2&gt;1. Enroll the Universal Blue signing key&lt;/h2&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/eac-mok-enrollment.svg&quot; alt=&quot;The MOK workflow: download and verify the public certificate, choose a temporary password in mokutil, confirm enrollment in MOK Manager, then verify after reboot.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/images/2026/eac-mok-enrollment.svg&quot;&gt;Open the diagram at full size&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;On an existing Workstation install, run &lt;code&gt;sudo dnf upgrade --refresh&lt;/code&gt; and reboot into the updated Fedora kernel before starting enrollment.&lt;/p&gt;
+&lt;p&gt;Download the public certificate from Universal Blue. This is a public signing certificate, not a private key:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install mokutil openssl
+mkdir -p &quot;$HOME/eac-migration&quot;
+cd &quot;$HOME/eac-migration&quot;
+curl --fail --location \
+  https://raw.githubusercontent.com/ublue-os/akmods/main/certs/public_key.der \
+  --output ./ublue.der
+openssl x509 -inform DER -in ./ublue.der -noout -subject -fingerprint -sha256
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Our certificate had this SHA-256 fingerprint. Compare the full value with the current upstream certificate; investigate any change before trusting it:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;4E:5C:68:47:4C:B1:33:FD:89:84:D9:59:97:62:CE:CE:91:00:C3:E6:CD:8A:97:09:AE:AA:BD:85:DD:9E:70:D1
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Export existing MOKs before changing them:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;mkdir -p ./mok-before
+(cd ./mok-before &amp;amp;&amp;amp; sudo mokutil --export)
+sudo mokutil --list-enrolled
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Queue the new certificate:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mokutil --import ./ublue.der
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;This is where you set the MOK password.&lt;/strong&gt; After any normal sudo authentication, &lt;code&gt;mokutil&lt;/code&gt; asks for &lt;code&gt;input password&lt;/code&gt; and &lt;code&gt;input password again&lt;/code&gt;. Choose a temporary password you can enter using the firmware keyboard layout. It is separate from your Linux login password. Keep it available for the next reboot; do not put it in a command, script, or article screenshot.&lt;/p&gt;
+&lt;p&gt;Check the pending requests:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mokutil --list-new
+sudo mokutil --list-delete
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;At reboot, the blue &lt;strong&gt;MOK Manager&lt;/strong&gt; screen asks you to confirm the queued changes. Choose &lt;strong&gt;Enroll MOK&lt;/strong&gt;, inspect the certificate, continue, confirm, and enter the temporary password. Finish enrollment and boot back into Fedora.&lt;/p&gt;
+&lt;p&gt;After booting, confirm that the key is enrolled before installing the kernel:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo mokutil --test-key ./ublue.der
+sudo mokutil --list-enrolled
+sudo mokutil --list-new
+sudo mokutil --list-delete
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;2. Install the signed OGC kernel and add the EAC v2 boot arguments&lt;/h2&gt;
+&lt;p&gt;Universal Blue publishes the signed kernel RPMs in its &lt;a href=&quot;https://github.com/ublue-os/akmods&quot;&gt;akmods image repository&lt;/a&gt;. The Fedora 45 image below is pinned to the build used in this guide. Follow the repository&apos;s &lt;a href=&quot;https://github.com/ublue-os/akmods#verification&quot;&gt;image verification instructions&lt;/a&gt; before installing packages from it. If your machine depends on out-of-tree modules, prepare the matching signed modules before switching kernels. See &lt;a href=&quot;#troubleshooting&quot;&gt;Troubleshooting&lt;/a&gt; for the driver migration.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo dnf install podman sbsigntools grubby
+mkdir -p ogc-kernel
+extra_image=ghcr.io/ublue-os/akmods-extra@sha256:58c7e8dada0b9798f218dc60f584e9e55e298ea211085be9c3b6f5c7916d784c
+podman pull &quot;$extra_image&quot;
+extra_container=$(podman create &quot;$extra_image&quot; /bin/true)
+podman cp &quot;$extra_container:/kernel-rpms/.&quot; ./ogc-kernel/
+podman rm &quot;$extra_container&quot;
+sudo dnf --setopt=installonly_limit=0 install ./ogc-kernel/kernel-core-*.rpm \
+  ./ogc-kernel/kernel-modules-*.rpm ./ogc-kernel/kernel-7*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Check that the installed kernel is signed by the key enrolled in step 1. Continue once &lt;code&gt;sbverify&lt;/code&gt; reports &lt;code&gt;Signature verification OK&lt;/code&gt;.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;kernel=/boot/vmlinuz-7.3.6-ogc3.1.fc45.x86_64
+openssl x509 -inform DER -in ./ublue.der -out ./ublue.pem
+sudo sbverify --cert ./ublue.pem &quot;$kernel&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/eac-boot-chain.svg&quot; alt=&quot;The verified trust chain runs from UEFI Secure Boot through Fedora shim and GRUB to the Universal Blue-signed OGC kernel and signed device drivers; EAC also checks TPM measurements, IOMMU, lockdown, kexec, and BPF.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/images/2026/eac-boot-chain.svg&quot;&gt;Open the diagram at full size&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Back up the selected boot entry before changing it. Apply these arguments to the tested OGC kernel, leaving older kernel entries unchanged:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo cp -a /boot/loader &quot;$HOME/eac-migration/loader-before-eac&quot;
+sudo grubby --update-kernel=&quot;$kernel&quot; \
+  --args=&quot;lockdown=integrity sysctl.kernel.kexec_load_disabled=1 iommu.passthrough=0 intel_iommu=on&quot;
+sudo grubby --set-default &quot;$kernel&quot;
+sudo grubby --info=DEFAULT
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;lockdown=integrity&lt;/code&gt; restricts kernel tampering. The &lt;code&gt;sysctl&lt;/code&gt; boot argument disables kexec before userspace starts. &lt;code&gt;iommu.passthrough=0&lt;/code&gt; selects translated DMA rather than bypassing the IOMMU. These arguments are documented in the &lt;a href=&quot;https://docs.kernel.org/admin-guide/kernel-parameters.html&quot;&gt;Linux kernel parameter reference&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Fortnite compatibility requirement:&lt;/strong&gt; Include &lt;code&gt;intel_iommu=on&lt;/code&gt; even on AMD systems. The Intel-specific flag does not configure the AMD IOMMU, but Fortnite still requires it in the kernel command line. Keep the actual AMD IOMMU enabled in firmware and retain &lt;code&gt;iommu.passthrough=0&lt;/code&gt;; the Intel flag does not replace those settings.&lt;/p&gt;
+&lt;h2&gt;3. Enable Secure Boot, reboot, and verify&lt;/h2&gt;
+&lt;p&gt;In UEFI, enable Secure Boot, TPM 2.0, and IOMMU. Firmware may label the TPM as Intel PTT or AMD fTPM and the IOMMU as Intel VT-d or AMD IOMMU. Save the settings and boot the OGC entry. Leave the TPM contents and existing firmware keys intact.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;uname -r
+cat /proc/cmdline
+mokutil --sb-state
+cat /sys/kernel/security/lockdown
+sysctl kernel.kexec_load_disabled
+cat /sys/kernel/security/lsm
+cat /sys/class/tpm/tpm0/tpm_version_major
+sudo journalctl -b -k | grep -Ei &apos;Default domain type|Interrupt remapping&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Compare &lt;code&gt;uname -r&lt;/code&gt; with the OGC release from step 2 and check that all four arguments appear in &lt;code&gt;/proc/cmdline&lt;/code&gt;. Look for Secure Boot enabled, &lt;code&gt;[integrity]&lt;/code&gt; in the lockdown output, a kexec value of &lt;code&gt;1&lt;/code&gt;, and &lt;code&gt;bpf&lt;/code&gt; in the active LSM list. The TPM should report version &lt;code&gt;2&lt;/code&gt; and the IOMMU boot log should show a translated default domain.&lt;/p&gt;
+&lt;p&gt;To inspect measured boot, install &lt;code&gt;tpm2-tools&lt;/code&gt; and decode the firmware event log:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Look for the kernel and its arguments in the measured boot log. These checks establish the host configuration. EAC makes its own attestation decision when you launch the game.&lt;/p&gt;
+&lt;h2&gt;Install and launch Fortnite&lt;/h2&gt;
+&lt;p&gt;Once the official Fedora setup is complete, follow the &lt;a href=&quot;https://launcher.epicgames.com/&quot;&gt;Epic Games Launcher link in Epic&apos;s announcement&lt;/a&gt; for the current Linux installation instructions. Sign in to your Epic account and install Fortnite through the launcher. The game itself remains the Windows build running through Proton.&lt;/p&gt;
+&lt;p&gt;On the first protected launch, Epic says you will be prompted to install its anti-cheat systemd service. Complete that official prompt. Do not download a replacement anti-cheat installer from a forum or run the game launcher as root.&lt;/p&gt;
+&lt;p&gt;Launch the game and test an ordinary supported match. Reaching the launcher or lobby alone is not evidence that a full match works. Tournament play remains outside the Linux beta&apos;s supported scope.&lt;/p&gt;
+&lt;h2&gt;What changed&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta&quot;&gt;Epic&apos;s launch announcement&lt;/a&gt; confirms that the Windows version runs through Proton and directs players to the Epic Games Launcher. This is a beta, and tournaments are not supported yet.&lt;/p&gt;
+&lt;p&gt;EAC Linux v2 does &lt;strong&gt;not&lt;/strong&gt; install a separate kernel module. It uses Linux&apos;s existing security features, eBPF programs, and a systemd service that runs while the protected game is running. You still need a trusted kernel and trusted drivers: changing the anti-cheat implementation does not remove those requirements.&lt;/p&gt;
+&lt;h2&gt;Windows EAC versus Linux EAC v2&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2&quot;&gt;Epic describes&lt;/a&gt; a Windows kernel driver and a Linux systemd service with eBPF logic. Epic also says the Windows driver starts with the protected game and stops when it exits. Linux is not the only platform where EAC is intended to stop after play.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Detail&lt;/th&gt;
+&lt;th&gt;Windows EAC&lt;/th&gt;
+&lt;th&gt;Linux EAC v2&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Kernel integration&lt;/td&gt;
+&lt;td&gt;EAC&apos;s own kernel-mode driver&lt;/td&gt;
+&lt;td&gt;eBPF programs using kernel-provided interfaces; no separate EAC kernel module&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Execution limits&lt;/td&gt;
+&lt;td&gt;Kernel-driver APIs and Windows platform protections&lt;/td&gt;
+&lt;td&gt;BPF verifier, program-type rules, permitted helpers, and attachment points&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Runtime protection&lt;/td&gt;
+&lt;td&gt;Driver works with the anti-cheat&apos;s other components&lt;/td&gt;
+&lt;td&gt;Privileged service and eBPF logic, including BPF LSM support&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Shutdown&lt;/td&gt;
+&lt;td&gt;Epic says its driver stops when the game exits&lt;/td&gt;
+&lt;td&gt;Epic says its service stops&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Privacy conclusion&lt;/td&gt;
+&lt;td&gt;Driver architecture alone does not establish collection scope&lt;/td&gt;
+&lt;td&gt;eBPF architecture alone does not establish collection scope&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;What the Windows kernel driver can do&lt;/h3&gt;
+&lt;p&gt;A normal Windows application runs in user mode, with operating-system protections separating it from kernel memory. A kernel-mode driver operates with much greater privilege. &lt;a href=&quot;https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode&quot;&gt;Microsoft&apos;s driver documentation&lt;/a&gt; explains that kernel-mode code shares the kernel&apos;s address space and is not isolated from the operating system or other kernel drivers. A faulty kernel driver can corrupt kernel data or crash Windows.&lt;/p&gt;
+&lt;p&gt;That privileged position lets an anti-cheat driver participate in protection and inspection beyond an ordinary application. It does not mean Windows imposes no restrictions, or that EAC uses every capability available to a driver. The exact callbacks, memory inspection, and telemetry used by a particular EAC build cannot be established from the fact that it has a driver.&lt;/p&gt;
+&lt;h3&gt;How Linux eBPF differs&lt;/h3&gt;
+&lt;p&gt;An eBPF program is loaded through Linux&apos;s BPF interfaces rather than installed as an ordinary loadable kernel module. Before accepting it, the &lt;a href=&quot;https://docs.kernel.org/bpf/verifier.html&quot;&gt;BPF verifier&lt;/a&gt; checks matters such as pointer types, memory-access bounds, initialized data, and permitted function calls. The available context and helpers depend on the program type. This is a defined execution model, rather than giving the program the same general execution freedom as a conventional kernel module.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;eBPF still executes in the kernel.&lt;/strong&gt; It is not merely a userspace monitoring application. Its access depends on the hook, program type, permitted operations, and loader privileges. Verification is a program-safety mechanism, not a promise that monitoring is harmless or that no kernel vulnerability can exist.&lt;/p&gt;
+&lt;p&gt;For access control, Linux exposes &lt;strong&gt;BPF LSM&lt;/strong&gt; hooks. These allow privileged software to attach policy to security decisions and, where the hook permits, deny an operation as well as observe it. The &lt;a href=&quot;https://docs.kernel.org/bpf/prog_lsm.html&quot;&gt;kernel&apos;s LSM BPF documentation&lt;/a&gt; shows an example that rejects a memory-protection change. That example explains the mechanism; it is not a claim that EAC uses that exact hook or policy.&lt;/p&gt;
+&lt;p&gt;Epic specifically describes using BPF LSM to help prevent other processes from reading or writing protected game memory and to monitor for cheating. The signed kernel, measured boot, lockdown, and IOMMU settings support the integrity of that environment. They do not turn the anti-cheat service into an unprivileged application or restrict all its activity to eBPF.&lt;/p&gt;
+&lt;h3&gt;What stops when Fortnite closes?&lt;/h3&gt;
+&lt;p&gt;Do not infer cleanup solely from a service showing &lt;code&gt;inactive&lt;/code&gt;. BPF program lifetime depends on references and attachment ownership: some attachments can outlive the process that created them, as the &lt;a href=&quot;https://man7.org/linux/man-pages/man2/bpf.2.html&quot;&gt;Linux BPF system-call documentation&lt;/a&gt; explains. Compare the relevant programs and attachments before launch, during play, and after exit. Other legitimate software may also use BPF, so an unrelated remaining program is not evidence that EAC stayed active.&lt;/p&gt;
+&lt;p&gt;Stopping monitoring also does not undo data already collected or transmitted during the session. Establishing collection scope, retention, or whether Linux collects less than Windows would require separate evidence about EAC&apos;s implementation and data handling.&lt;/p&gt;
+&lt;h2&gt;What this means for Linux gaming&lt;/h2&gt;
+&lt;p&gt;Fortnite&apos;s beta is a meaningful change, but it comes with a more constrained boot environment. Stock Fedora signing is a useful foundation; custom kernels and locally signed drivers need closer attention. EAC v2 support also does not automatically enable every other EAC game. Epic plans to open the new implementation to other developers after validating it with Fortnite.&lt;/p&gt;
+&lt;h2&gt;Troubleshooting&lt;/h2&gt;
+&lt;h3&gt;If EAC rejects the system&lt;/h3&gt;
+&lt;p&gt;Record the exact error, then work through the failed requirement rather than changing several settings at once:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Secure Boot or signing error:&lt;/strong&gt; Verify the running Fedora kernel, boot chain, loaded modules, and enrolled MOKs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;IOMMU error:&lt;/strong&gt; Check both firmware settings and the kernel configuration required by the official guide. Remove conflicting passthrough configuration only after understanding its purpose.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lockdown, BPF, or kexec error:&lt;/strong&gt; Recheck the Fedora setup instructions and reboot before testing again.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Flatpak integration error:&lt;/strong&gt; Follow the separate Flatpak section of the official support page.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Epic says a system that fails these requirements receives an error rather than an automatic cheating ban merely for attempting to start the game.&lt;/p&gt;
+&lt;h3&gt;Check the running system&lt;/h3&gt;
+&lt;p&gt;For a quick overview, paste this command into Bash:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;echo -e &quot;Secure Boot: $(mokutil --sb-state 2&amp;gt;/dev/null || bootctl status 2&amp;gt;/dev/null | grep -i &apos;Secure Boot&apos; | xargs || echo &apos;Unknown&apos;)\nTPM 2.0: $([ -c /dev/tpmrm0 ] &amp;amp;&amp;amp; echo &apos;Present&apos; || echo &apos;Missing&apos;)\nLockdown: $(cat /sys/kernel/security/lockdown 2&amp;gt;/dev/null || echo &apos;Unavailable&apos;)\nSig Enforce: $(cat /sys/module/module/parameters/sig_enforce 2&amp;gt;/dev/null || echo &apos;N&apos;)\nkexec Disabled: $(cat /proc/sys/kernel/kexec_load_disabled 2&amp;gt;/dev/null || echo &apos;0&apos;)\nBPF LSM: $(grep -qw bpf /sys/kernel/security/lsm 2&amp;gt;/dev/null &amp;amp;&amp;amp; echo &apos;Active&apos; || echo &apos;Inactive&apos;)\nIOMMU Mode: $(cat /sys/kernel/iommu_groups/0/type 2&amp;gt;/dev/null || echo &apos;Disabled&apos;)&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This is a diagnostic summary, not a complete EAC verifier. The TPM line checks for a device, not its version or measured boot. An unavailable file may reflect permissions rather than a missing feature. &lt;code&gt;Sig Enforce: N&lt;/code&gt; does not by itself mean unsigned modules are permitted: lockdown can enforce module signatures separately. The IOMMU line inspects group 0 only; confirm the boot log too. No shell command here proves that EAC accepts the machine.&lt;/p&gt;
+&lt;h3&gt;NVIDIA and custom signing keys&lt;/h3&gt;
+&lt;p&gt;This is the part to check before spending time downloading Fortnite. A driver can work with Fedora Secure Boot and still fail EAC&apos;s stricter trust requirements.&lt;/p&gt;
+&lt;p&gt;Epic requires out-of-tree modules to be built by an organization and signed with a recognized key. A locally generated Machine Owner Key used for an akmods driver is not automatically recognized. Epic also says every enrolled MOK must be recognized because shim normally trusts those keys for kernel modules, even when they were not used to boot.&lt;/p&gt;
+&lt;p&gt;Do not assume enrolling your own key solves an EAC rejection. Check your driver&apos;s signing source against Epic&apos;s requirements. Do not remove an existing MOK without understanding which drivers depend on it, or your graphics and other hardware may stop working.&lt;/p&gt;
+&lt;h3&gt;Fedora 45 test hardware&lt;/h3&gt;
+&lt;p&gt;Our test machine started with Fedora 45, an RTX 4070 SUPER, NVIDIA 620.70.06 from RPM Fusion, and Secure Boot disabled. The NVIDIA module had a local signing identity. It also used locally built &lt;code&gt;evdi&lt;/code&gt; for DisplayLink and &lt;code&gt;sc0710&lt;/code&gt; for a capture card.&lt;/p&gt;
+&lt;p&gt;Changing only the NVIDIA driver would leave two more out-of-tree modules to address. EAC checks loaded modules beyond the GPU driver.&lt;/p&gt;
+&lt;h3&gt;Use a matching signed kernel and module set&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/ublue-os/akmods&quot;&gt;Universal Blue&apos;s akmods project&lt;/a&gt; publishes prebuilt modules and cached kernel packages. Its NVIDIA open-module build supports RTX 40-series GPUs. At the time of this setup, the stock Fedora build targeted &lt;code&gt;7.3.6-300.fc45.x86_64&lt;/code&gt;, but the signed DisplayLink and capture-card builds were available in its &lt;strong&gt;OGC&lt;/strong&gt; extra-module image instead.&lt;/p&gt;
+&lt;p&gt;That required a matching set for &lt;code&gt;7.3.6-ogc3.1.fc45.x86_64&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The OGC kernel repackaged and signed by Universal Blue.&lt;/li&gt;
+&lt;li&gt;NVIDIA 620.85.02 open kernel modules and matching NVIDIA userspace libraries.&lt;/li&gt;
+&lt;li&gt;Signed &lt;code&gt;evdi&lt;/code&gt; 1.15.1, &lt;code&gt;libevdi&lt;/code&gt;, and DisplayLink userspace 6.4.0.&lt;/li&gt;
+&lt;li&gt;Signed &lt;code&gt;sc0710&lt;/code&gt; and its matching support package.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;This remains Fedora userspace with an additional kernel. It is a more involved setup than stock Fedora, and should not be presented as a requirement for AMD or Intel graphics systems without these extra devices.&lt;/p&gt;
+&lt;p&gt;The kernel&apos;s signature was checked against Universal Blue&apos;s public certificate with &lt;code&gt;sbverify&lt;/code&gt;; it reported &lt;code&gt;Signature verification OK&lt;/code&gt;. The extracted &lt;code&gt;evdi&lt;/code&gt; and &lt;code&gt;sc0710&lt;/code&gt; modules reported &lt;code&gt;ublue kernel&lt;/code&gt; as their signer. Module signer text alone does not prove EAC acceptance.&lt;/p&gt;
+&lt;h3&gt;Back up before replacing packages&lt;/h3&gt;
+&lt;p&gt;Keep another way to access the machine and save disk-encryption recovery information. An older kernel alone is not a complete rollback: its NVIDIA module still needs matching userspace libraries.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;mkdir -p &quot;$HOME/eac-migration&quot;
+rpm -qa &amp;gt; &quot;$HOME/eac-migration/packages-before.txt&quot;
+sudo cp -a /boot/loader &quot;$HOME/eac-migration/loader-before&quot;
+sudo cp -a /etc/yum.repos.d &quot;$HOME/eac-migration/repos-before&quot;
+sudo cp -a /etc/dracut.conf.d &quot;$HOME/eac-migration/dracut-before&quot;
+mkdir -p &quot;$HOME/eac-migration/rpmfusion-recovery&quot;
+dnf download --resolve --alldeps --destdir=&quot;$HOME/eac-migration/rpmfusion-recovery&quot; \
+  xorg-x11-drv-nvidia akmod-nvidia xorg-x11-drv-nvidia-cuda \
+  xorg-x11-drv-nvidia-libs.i686
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The download command saves the repository&apos;s available recovery versions, which may differ from the currently installed version. Review that inventory before relying on it. Keep the old kernel entries and don&apos;t remove the working driver until the replacement packages are ready.&lt;/p&gt;
+&lt;h3&gt;Download the signed OGC package set&lt;/h3&gt;
+&lt;p&gt;These are the exact immutable Universal Blue image digests used for this setup. They are a historical working set, not a command to install the newest kernel indefinitely. Check upstream for a newer matching signed set when following this later.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install podman skopeo mokutil sbsigntools
+mkdir -p &quot;$HOME/eac-migration/ogc-nvidia&quot; &quot;$HOME/eac-migration/ogc-extra&quot; \
+  &quot;$HOME/eac-migration/ogc-kernel&quot;
+cd &quot;$HOME/eac-migration&quot;
+
+nvidia_image=ghcr.io/ublue-os/akmods-nvidia-open@sha256:c4ebd60246cc68f5767731fe3e6522766d6e5a2ff4d28cd2a3e4a3989cb27027
+extra_image=ghcr.io/ublue-os/akmods-extra@sha256:58c7e8dada0b9798f218dc60f584e9e55e298ea211085be9c3b6f5c7916d784c
+podman pull &quot;$nvidia_image&quot;
+podman pull &quot;$extra_image&quot;
+nvidia_container=$(podman create &quot;$nvidia_image&quot; /bin/true)
+extra_container=$(podman create &quot;$extra_image&quot; /bin/true)
+podman cp &quot;$nvidia_container:/rpms/.&quot; ./ogc-nvidia/
+podman cp &quot;$extra_container:/rpms/.&quot; ./ogc-extra/
+podman cp &quot;$extra_container:/kernel-rpms/.&quot; ./ogc-kernel/
+podman rm &quot;$nvidia_container&quot; &quot;$extra_container&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The containers are only used to extract RPMs; no image code is started. A digest pins downloaded bytes, while provenance and signing-key trust still need verification. Universal Blue documents its image-signature verification in the &lt;a href=&quot;https://github.com/ublue-os/akmods#verification&quot;&gt;akmods README&lt;/a&gt;. Inspect package names, versions, and dependencies before installation:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;rpm -qp --queryformat &apos;%{NAME} %{VERSION}-%{RELEASE}.%{ARCH}\n&apos; \
+  ./ogc-kernel/*.rpm ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The open NVIDIA build fits this RTX 4070 SUPER. Do not use it blindly for older GPUs: check Universal Blue&apos;s hardware support list first.&lt;/p&gt;
+&lt;h3&gt;Replace RPM Fusion NVIDIA and install OGC&lt;/h3&gt;
+&lt;p&gt;The NVIDIA userspace RPMs come from the same image as the signed module. Keep their versions together. We enabled negativo17&apos;s NVIDIA repository only for dependencies such as &lt;code&gt;nvidia-driver-selinux&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;curl --fail --location https://negativo17.org/repos/fedora-nvidia.repo \
+  --output ./fedora-nvidia.repo
+sed &apos;s/^enabled=1/enabled=0/&apos; ./fedora-nvidia.repo &amp;gt; ./eac-fedora-nvidia.repo
+sudo install -m 644 ./eac-fedora-nvidia.repo /etc/yum.repos.d/eac-fedora-nvidia.repo
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Review the transaction first. On this computer, switching packages removed the RPM Fusion &lt;code&gt;xorg-x11-drv-nvidia&lt;/code&gt; stack and installed the matching &lt;code&gt;nvidia-driver&lt;/code&gt; packages. &lt;code&gt;--allowerasing&lt;/code&gt; can remove conflicts, so read every removal rather than accepting an unexpected desktop or application removal.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --enable-repo=fedora-nvidia --setopt=installonly_limit=0 \
+  install --assumeno --allowerasing \
+  ./ogc-kernel/kernel-core-*.rpm \
+  ./ogc-kernel/kernel-modules-*.rpm \
+  ./ogc-kernel/kernel-7*.rpm \
+  ./ogc-nvidia/nvidia/*.rpm \
+  ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Once the preview matches the intended replacement, repeat that command without &lt;code&gt;--assumeno&lt;/code&gt; and confirm interactively. &lt;code&gt;installonly_limit=0&lt;/code&gt; preserves the old kernels during this transaction; check &lt;code&gt;/boot&lt;/code&gt; has enough space first.&lt;/p&gt;
+&lt;p&gt;If you already installed Universal Blue&apos;s stock-Fedora NVIDIA kmod as an intermediate step, its RPM may have the same name and version as the OGC build despite containing modules for a different kernel. An ordinary install can skip it as already installed. Replace that intermediate package explicitly:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 reinstall ./ogc-nvidia/kmods/*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;After the replacement succeeds, remove the competing local NVIDIA build source:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 remove --no-autoremove \
+  akmod-nvidia xorg-x11-drv-nvidia-kmodsrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;Keep DisplayLink and the capture card working&lt;/h3&gt;
+&lt;p&gt;This machine also needed signed &lt;code&gt;evdi&lt;/code&gt; and &lt;code&gt;sc0710&lt;/code&gt; modules. Skip this section if you do not use those devices. The OGC extra image contains other drivers too; install only the ones you need.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf --setopt=installonly_limit=0 install --assumeno \
+  ./ogc-extra/kmods/kmod-evdi*.rpm \
+  ./ogc-extra/kmods/kmod-sc0710*.rpm \
+  ./ogc-extra/extra/libevdi*.rpm \
+  ./ogc-extra/extra/displaylink*.rpm \
+  ./ogc-extra/extra/sc0710*.rpm
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Review, then repeat without &lt;code&gt;--assumeno&lt;/code&gt;. DisplayLink 6.4.0 replaced our older DKMS-based package and changed its service name:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo systemctl enable displaylink.service
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The old &lt;code&gt;sc0710&lt;/code&gt; DKMS source was still registered. We retained it for recovery but disabled automatic rebuilding so it would not replace the signed module. If you have that same old DKMS setup, back up any existing override before setting:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo mkdir -p /etc/dkms
+sudoedit /etc/dkms/sc0710.conf
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;AUTOINSTALL=&quot;no&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;A local DKMS build is not a substitute for a module signed by a recognized organization. Missing development-file errors from the old build hook do not mean the new prebuilt module needs compiling; verify the installed module instead.&lt;/p&gt;
+&lt;h3&gt;An unrecognized MOK remains enrolled&lt;/h3&gt;
+&lt;p&gt;Our computer also had an &lt;strong&gt;Arch Secure Boot&lt;/strong&gt; MOK. EAC requires all MOKs to be recognized, so we queued removal of that specific certificate after replacing the drivers. Inspect each exported file to identify yours:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;openssl x509 -inform DER -in ./mok-before/MOK-0001.der -noout -subject -fingerprint -sha256
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The filename is an example, not a fixed identity. Only after identifying the unwanted certificate and checking its dependents, run &lt;code&gt;sudo mokutil --delete&lt;/code&gt; with that file&apos;s actual path. It asks for a confirmation password too. We used the same temporary password for both requests. Keep Fedora&apos;s certificate; do not use a blanket MOK reset.&lt;/p&gt;
+&lt;p&gt;Confirm the queued deletion in MOK Manager on reboot. Check the enrolled keys and pending requests again as in step 1.&lt;/p&gt;
+&lt;h3&gt;NVIDIA modules missing from the boot image&lt;/h3&gt;
+&lt;p&gt;Check the installed module identities too:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer nvidia
+modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer evdi
+modinfo -k 7.3.6-ogc3.1.fc45.x86_64 -F signer sc0710
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;All three reported &lt;code&gt;ublue kernel&lt;/code&gt;. Signer text is useful inspection evidence; successful loading with Secure Boot enforced is the stronger runtime check.&lt;/p&gt;
+&lt;p&gt;The NVIDIA package omitted its modules from the initramfs by default. We used this user-owned override, after backing up any existing file at that path:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudoedit /etc/dracut.conf.d/99-eac-nvidia.conf
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;omit_drivers=&quot;&quot;
+force_drivers+=&quot; nvidia nvidia_drm nvidia_modeset nvidia_uvm &quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Clearing &lt;code&gt;omit_drivers&lt;/code&gt; also clears other earlier driver omissions; inspect your existing dracut configuration before copying this override. Build the image only after the matching NVIDIA kmod is installed:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dracut --force --kver 7.3.6-ogc3.1.fc45.x86_64
+sudo grubby --set-default /boot/vmlinuz-7.3.6-ogc3.1.fc45.x86_64
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We initially hit a missing-NVIDIA-module error when the kernel install ran before its matching module was installed. Reinstalling the correct OGC kmod and rebuilding the initramfs resolved it.&lt;/p&gt;
+&lt;p&gt;Our AMD system already had IOMMU enabled in firmware and BPF in its active LSM list, so no replacement &lt;code&gt;lsm=&lt;/code&gt; list was needed. Other hardware or kernels may need additional configuration; these arguments cannot enable missing firmware features.&lt;/p&gt;
+&lt;p&gt;First boot the signed OGC set with Secure Boot still off if you are migrating from a working unsigned setup. Confirm NVIDIA, DisplayLink, and capture work. Then reboot into UEFI, enable Secure Boot, and boot the same OGC entry. Keep TPM 2.0 and IOMMU enabled. Do not clear the TPM or reset firmware keys.&lt;/p&gt;
+&lt;h3&gt;What passed on this computer&lt;/h3&gt;
+&lt;p&gt;After the Secure Boot reboot, these checks passed:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Check&lt;/th&gt;
+&lt;th&gt;Observed result&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Running kernel&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;7.3.6-ogc3.1.fc45.x86_64&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Secure Boot&lt;/td&gt;
+&lt;td&gt;Enabled&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Lockdown&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;none [integrity] confidentiality&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Kexec&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;kernel.kexec_load_disabled = 1&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Active LSMs&lt;/td&gt;
+&lt;td&gt;Includes &lt;code&gt;bpf&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;TPM&lt;/td&gt;
+&lt;td&gt;Version 2; measured boot log records the kernel and arguments&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;IOMMU&lt;/td&gt;
+&lt;td&gt;Translated domain; interrupt remapping enabled&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;NVIDIA&lt;/td&gt;
+&lt;td&gt;RTX 4070 SUPER, driver 620.85.02&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;DisplayLink&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;evdi&lt;/code&gt; loaded; &lt;code&gt;displaylink.service&lt;/code&gt; running&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Capture card&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;sc0710&lt;/code&gt; loaded; capture sessions logged without overruns&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;MOKs&lt;/td&gt;
+&lt;td&gt;Fedora and Universal Blue&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Use these commands after your own reboot:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;uname -r
+mokutil --sb-state
+cat /sys/kernel/security/lockdown
+cat /sys/kernel/security/lsm
+sysctl kernel.kexec_load_disabled
+cat /sys/class/tpm/tpm0/tpm_version_major
+nvidia-smi
+systemctl status displaylink.service
+sudo journalctl -b -k | rg &apos;Default domain type|Interrupt remapping&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;These results verify host configuration, not EAC&apos;s final attestation decision. The EAC shutdown behavior was observed on this machine: its monitoring hooks were removed when Fortnite closed, but a complete Fortnite match remains unverified.&lt;/p&gt;
+&lt;h3&gt;Monitor layout and Wi-Fi after switching kernels&lt;/h3&gt;
+&lt;p&gt;Our dwm-titus layout reset after the driver change. We restored its saved display profile before positioning the DisplayLink Elgato output. This returned DP-0 to primary at 2560x1440 and 164.83 Hz, with HDMI above it and Elgato to its right. The layout persisted after reboot. This is a desktop configuration fix, not an EAC requirement.&lt;/p&gt;
+&lt;p&gt;The Intel AX210 also reported missing &lt;code&gt;iwlwifi-ty-a0-gf-a0-89.ucode&lt;/code&gt;. Fedora provides it in a separate package:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;sudo dnf install iwlwifi-mvm-firmware
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The package was installed and the requested firmware file is present. Wi-Fi still needs a driver reload or reboot to verify it starts; Ethernet was working throughout.&lt;/p&gt;
+&lt;h3&gt;Updates and recovery&lt;/h3&gt;
+&lt;p&gt;Prebuilt modules must match the kernel. We temporarily version-locked the kernel and driver packages so normal updates could not separate the working set. GPU firmware remained unlocked. These locks defer security fixes too: review new signed builds promptly, replace the complete matched set, and revise the locks rather than leaving this snapshot pinned indefinitely.&lt;/p&gt;
+&lt;p&gt;Before resuming normal updates, create the locks. &lt;a href=&quot;https://dnf5.readthedocs.io/en/latest/commands/versionlock.8.html&quot;&gt;DNF5 versionlock&lt;/a&gt; prefers installed versions when resolving a package name. Filter out uninstalled optional packages so it does not lock a repository version instead. These commands add locks without clearing existing rules. Inspect the initial list first: if any managed package name below already has custom ranges or exclusions, back up &lt;code&gt;/etc/dnf/versionlock.toml&lt;/code&gt; and reconcile those rules before continuing. Adding a precise version does not override a broader existing allowance. Do not apply this generic procedure over custom rules without preserving their intent:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+sudo dnf versionlock list
+
+eac_packages=()
+for package in \
+  kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra \
+  nvidia-driver nvidia-driver-common nvidia-driver-libs nvidia-driver-cuda \
+  nvidia-driver-cuda-libs nvidia-driver-selinux nvidia-kmod-common \
+  nvidia-modprobe nvidia-persistenced nvidia-settings nvidia-libXNVCtrl \
+  nvidia-xconfig libnvidia-fbc xorg-x11-nvidia kmod-nvidia \
+  kmod-evdi libevdi displaylink kmod-sc0710 sc0710; do
+  if rpm -q &quot;$package&quot; &amp;gt;/dev/null 2&amp;gt;&amp;amp;1; then
+    eac_packages+=(&quot;$package&quot;)
+  fi
+done
+printf &apos;%s\n&apos; &quot;${eac_packages[@]}&quot; &amp;gt; ./locked-packages.txt
+sudo dnf versionlock add &quot;${eac_packages[@]}&quot;
+sudo dnf versionlock list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Check the final list includes the installed OGC kernel, matching NVIDIA libraries and module, and any optional drivers you installed. &lt;code&gt;nvidia-gpu-firmware&lt;/code&gt; is deliberately absent from this list. Keep &lt;code&gt;locked-packages.txt&lt;/code&gt; as the package-name manifest for this setup.&lt;/p&gt;
+&lt;p&gt;When a newer complete signed set is available, download and inspect it first. Extract each new set into a fresh, empty staging directory, not the original &lt;code&gt;ogc-*&lt;/code&gt; directories. Keep the previous RPMs separately for recovery. Adapt the working directory in the download and installation blocks to that new staging directory so their &lt;code&gt;./ogc-*&lt;/code&gt; globs match only the new set; never combine old and new RPMs in an installation directory. Keep &lt;code&gt;locked-packages.txt&lt;/code&gt; in the original migration directory. Then remove locks only for the names in this manifest, preserving rules for other packages. &lt;code&gt;versionlock delete&lt;/code&gt; removes every rule for each named package, including exclusions. If you maintain custom rules for those same names, preserve and reconcile them explicitly rather than using this generic deletion step:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;cd &quot;$HOME/eac-migration&quot;
+mapfile -t eac_packages &amp;lt; ./locked-packages.txt
+sudo dnf versionlock delete &quot;${eac_packages[@]}&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Do not run an ordinary system upgrade while this set is unlocked. Return to the fresh staging directory before running the installation commands. Install the reviewed matching kernel, NVIDIA userspace, and required signed modules together using the installation steps above with the new artifacts. Adjust kernel-version paths, verify signatures, rebuild the initramfs, and select the new kernel. Repeat the lock-creation block immediately after installation to pin the newly installed versions, then reboot and repeat the host and hardware checks. Never pin a partially updated combination. If any required optional-driver installation fails, either complete that installation or restore the entire previous matched kernel, NVIDIA, and device-driver set before adding locks and resuming other updates. Verify the final lock list contains only the intended allowances for managed names; a leftover broad range can defeat the pin. Never use &lt;code&gt;versionlock clear&lt;/code&gt; for this procedure; it would remove unrelated protections too.&lt;/p&gt;
+&lt;p&gt;If boot fails, an older entry remains available in GRUB, but restoring the old NVIDIA stack may also require the cached RPM Fusion packages and disabling Secure Boot for locally signed modules. Review a recovery &lt;code&gt;dnf install --allowerasing&lt;/code&gt; transaction before accepting it. Our backups were saved under &lt;code&gt;/var/lib/eac-driver-migration/&lt;/code&gt;; the reader commands above use &lt;code&gt;$HOME/eac-migration/&lt;/code&gt;. The full rollback has not been tested.&lt;/p&gt;
+</content:encoded></item><item><title>Use Firecrawl to Keep Your Website Up to Date</title><link>https://christitus.com/firecrawl-agent-website-updates/</link><guid isPermaLink="true">https://christitus.com/firecrawl-agent-website-updates/</guid><description>&lt;p&gt;Keeping a website current takes more than fixing broken links. A tutorial can load perfectly while pointing readers to an old installer, an abandoned project, or instructions that no longer work.&lt;/p&gt;
 &lt;p&gt;I used Firecrawl to help review older articles on this site. The useful part was getting readable source material into an AI agent&apos;s hands so we could compare it with what I had written. You can use the same approach on a blog, business website, or documentation site without building a complicated updater.&lt;/p&gt;
 
 &lt;h2&gt;What Firecrawl does&lt;/h2&gt;

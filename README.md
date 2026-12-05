@@ -27,18 +27,18 @@ src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for
 - [ChrisTitusTech/wow-twitch](https://github.com/ChrisTitusTech/wow-twitch) - Live Twitch stats, mini icon bar, and follow/sub/Bits alerts in WoW Forever via a Linux companion and Streamer.bot.
 ### 🔨 My recent Pull Requests
 
+- [Make article-only validation and publication faster](https://github.com/ChrisTitusTech/website/pull/398) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
+- [Update Fortnite guide with AMD flag requirement and EAC architecture comparison](https://github.com/ChrisTitusTech/website/pull/397) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
+- [Publish Fedora Fortnite EAC v2 setup guide with MOK and OGC diagrams](https://github.com/ChrisTitusTech/website/pull/394) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Update Live client bindings for November 24](https://github.com/RedGuides/openvanilla/pull/11) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
 - [Update Live for the November 24 client](https://github.com/RedGuides/eqlib/pull/9) on [RedGuides/eqlib](https://github.com/RedGuides/eqlib)
-- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5307) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5304) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [Harden DOT caster parsing and unregister window XML on unload](https://github.com/RedGuides/MQ2DPSAdv/pull/5) on [RedGuides/MQ2DPSAdv](https://github.com/RedGuides/MQ2DPSAdv)
 ### ⭐ Recent Stars
 
+- [ecklf/lg-luma](https://github.com/ecklf/lg-luma) - A native launcher for rooted LG webOS TVs
 - [DerpleDude/rgmercs](https://github.com/DerpleDude/rgmercs) - Lua version of RGMercs Script
 - [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla) - Open Vanilla is a flavor of MacroQuest with features and automation for EverQuest multiboxers
 - [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) - Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.
 - [plausible/analytics](https://github.com/plausible/analytics) - Open source, privacy-first web analytics. Lightweight, cookie-free Google Analytics alternative. Self-hosted or cloud.
-- [pingdotgg/t3code](https://github.com/pingdotgg/t3code) - The best way to control Claude Code, Codex and more from any computer or phone
 ### 📫 How to reach me:
   - Youtube   : <https://youtube.com/c/ChrisTitusTech>
   - Twitch    : <https://twitch.tv/christitustech>
