@@ -14,24 +14,24 @@ src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for
 ### 👷 Check out what I'm currently working on
 
 - [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - 
+- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - 
 - [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - 
 - [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - 
 - [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
-- [ChrisTitusTech/wow-twitch](https://github.com/ChrisTitusTech/wow-twitch) - Live Twitch stats, mini icon bar, and follow/sub/Bits alerts in WoW Forever via a Linux companion and Streamer.bot.
 ### 🌱 My latest projects
 
+- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - 
 - [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - 
 - [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - 
 - [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - 
 - [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
-- [ChrisTitusTech/wow-twitch](https://github.com/ChrisTitusTech/wow-twitch) - Live Twitch stats, mini icon bar, and follow/sub/Bits alerts in WoW Forever via a Linux companion and Streamer.bot.
 ### 🔨 My recent Pull Requests
 
+- [Fix Kael Names in MQ](https://github.com/RedGuides/openvanilla/pull/12) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
 - [Make article-only validation and publication faster](https://github.com/ChrisTitusTech/website/pull/398) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Update Fortnite guide with AMD flag requirement and EAC architecture comparison](https://github.com/ChrisTitusTech/website/pull/397) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Publish Fedora Fortnite EAC v2 setup guide with MOK and OGC diagrams](https://github.com/ChrisTitusTech/website/pull/394) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Update Live client bindings for November 24](https://github.com/RedGuides/openvanilla/pull/11) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
-- [Update Live for the November 24 client](https://github.com/RedGuides/eqlib/pull/9) on [RedGuides/eqlib](https://github.com/RedGuides/eqlib)
 ### ⭐ Recent Stars
 
 - [ecklf/lg-luma](https://github.com/ecklf/lg-luma) - A native launcher for rooted LG webOS TVs
