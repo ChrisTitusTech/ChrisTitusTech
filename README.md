@@ -12,6 +12,8 @@
   <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/YOUTUBE-@christitustech-dc2626?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1c1917" alt="YouTube" /></a>
   <a href="https://cttstore.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/STORE-cttstore.com-16a34a?style=for-the-badge&labelColor=1c1917" alt="Web Store" /></a>
   <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/X-@christitustech-404040?style=for-the-badge&logo=x&logoColor=white&labelColor=1c1917" alt="X" /></a>
+  <a href="https://www.instagram.com/christitustech/" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/INSTAGRAM-@christitustech-e1306c?style=for-the-badge&logo=instagram&logoColor=white&labelColor=1c1917" alt="Instagram" /></a>
+  <a href="https://www.linkedin.com/company/chris-titus-tech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/LINKEDIN-Chris_Titus_Tech-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=1c1917" alt="LinkedIn" /></a>
 </p>
 
 ## Latest on christitus.com
@@ -72,8 +74,8 @@
 
 <p align="center">
   <a href="https://christitus.com/rss">RSS</a> ·
-  <a href="https://www.linkedin.com/in/ctitus">LinkedIn</a> ·
-  <a href="https://www.instagram.com/christitustech">Instagram</a> ·
+  <a href="https://www.linkedin.com/company/chris-titus-tech">LinkedIn</a> ·
+  <a href="https://www.instagram.com/christitustech/">Instagram</a> ·
   <a href="https://www.threads.net/@christitustech">Threads</a> ·
   <a href="https://cttstore.com">Web Store</a>
 </p>
