@@ -13,17 +13,17 @@ src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for
 
 ### 👷 Check out what I'm currently working on
 
-- [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - 
-- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - 
-- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - 
-- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - 
+- [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
+- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
+- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
+- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - Simple 2D dungeon crawler game
 - [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
 ### 🌱 My latest projects
 
-- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - 
-- [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - 
-- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - 
-- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - 
+- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
+- [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
+- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
+- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - Simple 2D dungeon crawler game
 - [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
 ### 🔨 My recent Pull Requests
 
