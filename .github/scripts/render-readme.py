@@ -1,9 +1,11 @@
 """Render profile sections with small GitHub queries and bounded retries.
 
-README.gtpl retains its historical name; its four comment markers are replaced
-literally, so repository descriptions are never executed as template code.
+README.gtpl retains its historical name; its comment markers are replaced
+literally, so repository descriptions and post titles are never executed as
+template code.
 """
 
+from email.utils import parsedate_to_datetime
 import json
 import os
 from pathlib import Path
@@ -12,6 +14,7 @@ import subprocess
 import sys
 import time
 from urllib.parse import urlencode
+import xml.etree.ElementTree as ET
 
 
 QUERY = """
@@ -59,11 +62,43 @@ def recent_contributions(entries, login):
 
 
 def clean(value):
-    return " ".join((value or "").splitlines())
+    return " ".join((value or "").splitlines()).strip()
+
+
+def escape_table_cell(value):
+    return clean(value).replace("|", r"\|")
+
+
+def format_pub_date(value):
+    raw = clean(value)
+    if not raw:
+        return ""
+    try:
+        return parsedate_to_datetime(raw).strftime("%b %d, %Y")
+    except (TypeError, ValueError):
+        return raw
+
+
+def recent_posts(feed_xml, limit=5):
+    root = ET.fromstring(feed_xml)
+    rows = []
+    for item in root.findall(".//item"):
+        title = escape_table_cell(item.findtext("title"))
+        link = clean(item.findtext("link"))
+        if not title or not link:
+            continue
+        date = format_pub_date(item.findtext("pubDate"))
+        rows.append(f"| {date} | [{title}]({link}) |")
+        if len(rows) == limit:
+            break
+    if not rows:
+        raise RuntimeError("RSS feed contained no valid posts")
+    return ["| Date | Article |", "| :--- | :--- |", *rows]
 
 
 def repo_line(name, url, description):
-    return f"- [{name}]({url}) - {clean(description)}"
+    desc = clean(description)
+    return f"- [{name}]({url}) - {desc}" if desc else f"- [{name}]({url})"
 
 
 def render(template, sections):
@@ -75,21 +110,13 @@ def render(template, sections):
                   lambda match: "\n" + "\n".join(sections[match[1]]), template)
 
 
-def sections(login):
+def sections(login, feed_xml):
     data = api(["graphql", "-f", f"query={QUERY}", "-f", f"login={login}"])
     entries = data["data"]["user"]["contributionsCollection"]["commitContributionsByRepository"]
-    result = {"RECENT_CONTRIBUTIONS": recent_contributions(entries, login)}
-    repos = []
-    page = 1
-    while len(repos) < 5:
-        batch = api([f"users/{login}/repos?sort=created&direction=desc&per_page=100&page={page}"])
-        repos.extend(repo for repo in batch if not repo["fork"] and not repo["private"]
-                     and repo["full_name"].lower() != f"{login}/{login}".lower())
-        if len(batch) < 100:
-            break
-        page += 1
-    result["RECENT_REPOS"] = [repo_line(repo["full_name"], repo["html_url"], repo["description"])
-                              for repo in repos[:5]]
+    result = {
+        "RECENT_POSTS": recent_posts(feed_xml),
+        "RECENT_CONTRIBUTIONS": recent_contributions(entries, login),
+    }
     query = urlencode({"q": f"type:pr author:{login} is:public -repo:{login}/{login}",
                        "sort": "created", "order": "desc", "per_page": 5})
     pulls = api([f"search/issues?{query}"])
@@ -109,4 +136,6 @@ def sections(login):
 if __name__ == "__main__":
     login = os.environ["GITHUB_REPOSITORY_OWNER"]
     template = Path(sys.argv[1]).read_text()
-    Path(sys.argv[2]).write_text(render(template, sections(login)))
+    feed_path = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("rss-feed.xml")
+    feed_xml = feed_path.read_text()
+    Path(sys.argv[2]).write_text(render(template, sections(login, feed_xml)))

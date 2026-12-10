@@ -1,27 +1,57 @@
-<p align="center"><img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/ctt-600px-github.png" /></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/ctt-600px-github.png" alt="Chris Titus Tech" width="420" />
+</p>
 
-<a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img
-src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH+STATUS" /></a>
+<p align="center">
+  Linux · Windows Utility · Open Source · Homelab &amp; Tech Guides
+</p>
 
-### Socials
+<p align="center">
+  <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/twitch/status/christitustech?logo=twitch&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH" alt="Twitch Status" /></a>
+  <a href="https://christitus.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/BLOG-christitus.com-2563eb?style=for-the-badge&labelColor=1c1917" alt="christitus.com" /></a>
+  <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/YOUTUBE-@christitustech-dc2626?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1c1917" alt="YouTube" /></a>
+  <a href="https://cttstore.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/STORE-cttstore.com-16a34a?style=for-the-badge&labelColor=1c1917" alt="Web Store" /></a>
+  <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/X-@christitustech-404040?style=for-the-badge&logo=x&logoColor=white&labelColor=1c1917" alt="X" /></a>
+</p>
 
-<p align="left"> <a href="https://www.github.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" width="32" height="32" /> </picture> </a> <a href="http://www.instagram.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram.svg" width="32" height="32" /> </picture> </a> <a href="https://www.linkedin.com/in/ctitus" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" width="32" height="32" /> </picture> </a> <a href="https://christitus.com/rss" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss.svg" width="32" height="32" /> </picture> </a> <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" width="32" height="32" /> </picture> </a> <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube.svg" width="32" height="32" /> </picture> </a> <a href="https://www.threads.net/@christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads.svg" width="32" height="32" /> </picture> </a> <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch.svg" width="32" height="32" /> </picture> </a></p>
+## Latest on christitus.com
+{{ /* RECENT_POSTS */ }}
 
-### GitHub Stats
+## Open Source Activity
 
-<p align="left"><img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" /></p>
+<table>
+<tr>
+<td valign="top" width="50%">
 
-### 👷 Check out what I'm currently working on
+### Active Projects
 {{ /* RECENT_CONTRIBUTIONS */ }}
-### 🌱 My latest projects
-{{ /* RECENT_REPOS */ }}
-### 🔨 My recent Pull Requests
+
+</td>
+<td valign="top" width="50%">
+
+### Recent Pull Requests
 {{ /* RECENT_PULL_REQUESTS */ }}
-### ⭐ Recent Stars
+
+</td>
+</tr>
+</table>
+
+## GitHub Metrics
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" alt="GitHub Metrics" />
+</p>
+
+<details>
+<summary><strong>Recent Stars</strong></summary>
 {{ /* RECENT_STARS */ }}
-### 📫 How to reach me:
-  - Youtube   : <https://youtube.com/c/ChrisTitusTech>
-  - Twitch    : <https://twitch.tv/christitustech>
-  - Twitter   : <https://twitter.com/christitustech>
-  - Website   : <https://christitus.com>
-  - Web Store : <https://cttstore.com>
+
+</details>
+
+<p align="center">
+  <a href="https://christitus.com/rss">RSS</a> ·
+  <a href="https://www.linkedin.com/in/ctitus">LinkedIn</a> ·
+  <a href="https://www.instagram.com/christitustech">Instagram</a> ·
+  <a href="https://www.threads.net/@christitustech">Threads</a> ·
+  <a href="https://cttstore.com">Web Store</a>
+</p>

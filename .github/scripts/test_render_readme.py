@@ -23,8 +23,38 @@ class RenderTests(unittest.TestCase):
                    entry("User/User", "2026-10-01"), entry("user/empty", "", empty=True),
                    entry("user/new", "2026-09-01")]
         lines = renderer.recent_contributions(entries, "user")
-        self.assertEqual(lines, ["- [user/new](https://github.com/user/new) - ",
-                                 "- [user/old](https://github.com/user/old) - "])
+        self.assertEqual(lines, ["- [user/new](https://github.com/user/new)",
+                                 "- [user/old](https://github.com/user/old)"])
+
+    def test_recent_posts_formats_and_escapes_table(self):
+        feed = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Post | One</title>
+            <link>https://christitus.com/one/</link>
+            <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+          </item>
+          <item>
+            <title></title>
+            <link>https://christitus.com/skip/</link>
+          </item>
+          <item>
+            <title>Post Two</title>
+            <link>https://christitus.com/two/</link>
+            <pubDate>Wed, 07 Oct 2026 00:00:00 GMT</pubDate>
+          </item>
+        </channel></rss>"""
+        lines = renderer.recent_posts(feed, limit=5)
+        self.assertEqual(lines, [
+            "| Date | Article |",
+            "| :--- | :--- |",
+            r"| Dec 03, 2026 | [Post \| One](https://christitus.com/one/) |",
+            "| Oct 07, 2026 | [Post Two](https://christitus.com/two/) |",
+        ])
+
+    def test_recent_posts_fails_on_empty_feed(self):
+        with self.assertRaisesRegex(RuntimeError, "no valid posts"):
+            renderer.recent_posts("<rss><channel></channel></rss>")
 
     def test_substituted_text_is_literal(self):
         template = "Header\n{{ /* RECENT_REPOS */ }}\n{{ /* RECENT_STARS */ }}\nFooter"

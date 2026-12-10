@@ -1,47 +1,79 @@
-<p align="center"><img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/ctt-600px-github.png" /></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/ctt-600px-github.png" alt="Chris Titus Tech" width="420" />
+</p>
 
-<a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img
-src="https://img.shields.io/twitch/status/christitustech?logo=twitchsx&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH+STATUS" /></a>
+<p align="center">
+  Linux · Windows Utility · Open Source · Homelab &amp; Tech Guides
+</p>
 
-### Socials
+<p align="center">
+  <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/twitch/status/christitustech?logo=twitch&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH" alt="Twitch Status" /></a>
+  <a href="https://christitus.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/BLOG-christitus.com-2563eb?style=for-the-badge&labelColor=1c1917" alt="christitus.com" /></a>
+  <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/YOUTUBE-@christitustech-dc2626?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1c1917" alt="YouTube" /></a>
+  <a href="https://cttstore.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/STORE-cttstore.com-16a34a?style=for-the-badge&labelColor=1c1917" alt="Web Store" /></a>
+  <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/X-@christitustech-404040?style=for-the-badge&logo=x&logoColor=white&labelColor=1c1917" alt="X" /></a>
+</p>
 
-<p align="left"> <a href="https://www.github.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" width="32" height="32" /> </picture> </a> <a href="http://www.instagram.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/instagram.svg" width="32" height="32" /> </picture> </a> <a href="https://www.linkedin.com/in/ctitus" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" width="32" height="32" /> </picture> </a> <a href="https://christitus.com/rss" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/rss.svg" width="32" height="32" /> </picture> </a> <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" width="32" height="32" /> </picture> </a> <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/youtube.svg" width="32" height="32" /> </picture> </a> <a href="https://www.threads.net/@christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/threads.svg" width="32" height="32" /> </picture> </a> <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitch.svg" width="32" height="32" /> </picture> </a></p>
+## Latest on christitus.com
 
-### GitHub Stats
+| Date | Article |
+| :--- | :--- |
+| Dec 03, 2026 | [Play Fortnite on Fedora Linux with EAC v2](https://christitus.com/play-fortnite-on-fedora-linux-with-eac-v2/) |
+| Oct 07, 2026 | [Use Firecrawl to Keep Your Website Up to Date](https://christitus.com/firecrawl-agent-website-updates/) |
+| Aug 17, 2026 | [GitHub Copilot App Is Actually Good... Just Not with Copilot](https://christitus.com/github-copilot-on-linux/) |
+| Aug 17, 2026 | [I Rebuilt My Website in Astro - Was It Worth It?](https://christitus.com/i-rebuilt-my-website-in-astro-was-it-worth-it/) |
+| Jul 25, 2026 | [My AI Coding Workflow That Actually Works](https://christitus.com/my-ai-workflow/) |
 
-<p align="left"><img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" /></p>
+## Open Source Activity
 
-### 👷 Check out what I'm currently working on
+<table>
+<tr>
+<td valign="top" width="50%">
+
+### Active Projects
 
 - [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
 - [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
 - [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
 - [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - Simple 2D dungeon crawler game
 - [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
-### 🌱 My latest projects
 
-- [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
-- [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
-- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
-- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - Simple 2D dungeon crawler game
-- [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat) - Debloat LG WebOS 2+ TVs
-### 🔨 My recent Pull Requests
+</td>
+<td valign="top" width="50%">
 
+### Recent Pull Requests
+
+- [fix(ci): unblock dependency updates and validate docs builds](https://github.com/ChrisTitusTech/winutil/pull/5325) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [Fix Kael Names in MQ](https://github.com/RedGuides/openvanilla/pull/12) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
 - [Make article-only validation and publication faster](https://github.com/ChrisTitusTech/website/pull/398) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Update Fortnite guide with AMD flag requirement and EAC architecture comparison](https://github.com/ChrisTitusTech/website/pull/397) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Publish Fedora Fortnite EAC v2 setup guide with MOK and OGC diagrams](https://github.com/ChrisTitusTech/website/pull/394) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
-- [Update Live client bindings for November 24](https://github.com/RedGuides/openvanilla/pull/11) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
-### ⭐ Recent Stars
+
+</td>
+</tr>
+</table>
+
+## GitHub Metrics
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" alt="GitHub Metrics" />
+</p>
+
+<details>
+<summary><strong>Recent Stars</strong></summary>
 
 - [ecklf/lg-luma](https://github.com/ecklf/lg-luma) - A native launcher for rooted LG webOS TVs
 - [DerpleDude/rgmercs](https://github.com/DerpleDude/rgmercs) - Lua version of RGMercs Script
 - [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla) - Open Vanilla is a flavor of MacroQuest with features and automation for EverQuest multiboxers
 - [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) - Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.
 - [plausible/analytics](https://github.com/plausible/analytics) - Open source, privacy-first web analytics. Lightweight, cookie-free Google Analytics alternative. Self-hosted or cloud.
-### 📫 How to reach me:
-  - Youtube   : <https://youtube.com/c/ChrisTitusTech>
-  - Twitch    : <https://twitch.tv/christitustech>
-  - Twitter   : <https://twitter.com/christitustech>
-  - Website   : <https://christitus.com>
-  - Web Store : <https://cttstore.com>
+
+</details>
+
+<p align="center">
+  <a href="https://christitus.com/rss">RSS</a> ·
+  <a href="https://www.linkedin.com/in/ctitus">LinkedIn</a> ·
+  <a href="https://www.instagram.com/christitustech">Instagram</a> ·
+  <a href="https://www.threads.net/@christitustech">Threads</a> ·
+  <a href="https://cttstore.com">Web Store</a>
+</p>
