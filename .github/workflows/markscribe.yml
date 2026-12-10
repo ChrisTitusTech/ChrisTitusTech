@@ -1,12 +1,19 @@
 name: markscribe
 on:
   push:
+    branches: [main]
+    paths:
+      - '.github/workflows/markscribe.yml'
+      - '.github/scripts/render-readme.py'
+      - '.github/scripts/test_render_readme.py'
+      - 'README.gtpl'
   workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
 jobs:
   markscribe:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency:

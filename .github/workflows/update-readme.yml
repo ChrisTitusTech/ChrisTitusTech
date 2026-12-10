@@ -3,12 +3,16 @@ name: Metrics
 on:
   # Schedule updates (every 3 hours)
   schedule: [{cron: "0 */3 * * *"}]
-  # Lines below let you run workflow manually and on each commit
   workflow_dispatch:
-  push: {branches: ["master", "main"]}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-readme.yml'
+      - '.github/scripts/render-metrics.sh'
 jobs:
   github-metrics:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     concurrency:
@@ -19,49 +23,22 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
-      - uses: lowlighter/metrics@v3.34
-        with:
-          # Your GitHub token
-          # The following scopes are required:
-          #  - public_access (default scope)
-          #  - read:user
-          #  - read:org
-          #  - repo
-          # The following additional scopes may be required:
-          #  - read:org      (for organization related metrics)
-          #  - read:user     (for user related data)
-          #  - read:packages (for some packages related data)
-          #  - repo          (optional, if you want to include private repositories)
-          token: ${{ secrets.GH_PAT }}
-          # Save through git below; the API save path can lose the existing file SHA.
-          output_action: none
-
-          # Options
-          user: ChrisTitusTech
-          repositories_batch: 25
-          template: classic
-          base: header, activity, community, repositories, metadata
-          config_timezone: America/Chicago
-          plugin_gists: yes
-          plugin_habits: no
-          plugin_habits_charts_type: classic
-          plugin_habits_days: 14
-          plugin_habits_facts: no
-          plugin_habits_from: 200
-          plugin_isocalendar: yes
-          plugin_isocalendar_duration: full-year
+      - name: Render metrics
+        env:
+          # Metrics needs a personal token for account data outside this repository.
+          INPUT_TOKEN: ${{ secrets.GH_PAT }}
+          INPUT_USER: ChrisTitusTech
+          INPUT_REPOSITORIES_BATCH: '25'
+          INPUT_TEMPLATE: classic
+          INPUT_BASE: header, activity, community, repositories, metadata
+          INPUT_CONFIG_TIMEZONE: America/Chicago
+          INPUT_PLUGIN_GISTS: 'yes'
+          INPUT_PLUGIN_ISOCALENDAR: 'yes'
+          INPUT_PLUGIN_ISOCALENDAR_DURATION: full-year
           # Traffic requires GH_PAT to have the repo scope.
-          plugin_traffic: yes
-          plugin_wakatime: yes
-          plugin_wakatime_sections: time, projects, projects-graphs, languages, languages-graphs, editors-graphs, os-graphs
-          plugin_wakatime_languages_ignored: markdown, plaintext, text, xml, yaml, JSON
-          plugin_wakatime_days: 365
-          plugin_wakatime_token: ${{ secrets.WAKATIME_TOKEN }}
-
-      - name: Copy rendered metrics
-        run: |
-          test -s /metrics_renders/github-metrics.svg
-          cp /metrics_renders/github-metrics.svg github-metrics.svg
+          INPUT_PLUGIN_TRAFFIC: 'yes'
+          INPUT_PLUGINS_ERRORS_FATAL: 'yes'
+        run: bash .github/scripts/render-metrics.sh
 
       - name: Commit metrics
         uses: stefanzweifel/git-auto-commit-action@v7.2.0
