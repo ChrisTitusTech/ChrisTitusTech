@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
+- [fix(ci): run unit tests on pull requests](https://github.com/ChrisTitusTech/winutil/pull/5326) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [fix(ci): unblock dependency updates and validate docs builds](https://github.com/ChrisTitusTech/winutil/pull/5325) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [Fix Kael Names in MQ](https://github.com/RedGuides/openvanilla/pull/12) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
 - [Make article-only validation and publication faster](https://github.com/ChrisTitusTech/website/pull/398) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 - [Update Fortnite guide with AMD flag requirement and EAC architecture comparison](https://github.com/ChrisTitusTech/website/pull/397) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
-- [Publish Fedora Fortnite EAC v2 setup guide with MOK and OGC diagrams](https://github.com/ChrisTitusTech/website/pull/394) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 
 </td>
 </tr>
