@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/twitch/status/christitustech?logo=twitch&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH" alt="Twitch Status" /></a>
-  <a href="https://christitus.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/BLOG-christitus.com-2563eb?style=for-the-badge&labelColor=1c1917" alt="christitus.com" /></a>
   <a href="https://www.youtube.com/@christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/YOUTUBE-@christitustech-dc2626?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1c1917" alt="YouTube" /></a>
+  <a href="https://www.twitch.tv/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/twitch/status/christitustech?logo=twitch&logoColor=white&style=for-the-badge&color=0891b2&labelColor=1c1917&label=TWITCH" alt="Twitch Status" /></a>
+  <a href="https://christitus.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/BLOG-christitus.com-2563eb?style=for-the-badge&labelColor=1c1917" alt="christitus.com" /></a>
   <a href="https://cttstore.com" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/STORE-cttstore.com-16a34a?style=for-the-badge&labelColor=1c1917" alt="Web Store" /></a>
   <a href="https://www.x.com/christitustech" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/X-@christitustech-404040?style=for-the-badge&logo=x&logoColor=white&labelColor=1c1917" alt="X" /></a>
   <a href="https://www.instagram.com/christitustech/" target="_blank" rel="noreferrer"><img src="https://img.shields.io/badge/INSTAGRAM-@christitustech-e1306c?style=for-the-badge&logo=instagram&logoColor=white&labelColor=1c1917" alt="Instagram" /></a>
@@ -55,12 +55,6 @@
 </tr>
 </table>
 
-## GitHub Metrics
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" alt="GitHub Metrics" />
-</p>
-
 <details>
 <summary><strong>Recent Stars</strong></summary>
 
@@ -71,6 +65,14 @@
 - [plausible/analytics](https://github.com/plausible/analytics) - Open source, privacy-first web analytics. Lightweight, cookie-free Google Analytics alternative. Self-hosted or cloud.
 
 </details>
+
+## GitHub Metrics
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChrisTitusTech/ChrisTitusTech/main/github-metrics.svg" alt="GitHub Metrics" />
+</p>
+
+---
 
 <p align="center">
   <a href="https://christitus.com/rss">RSS</a> ·
