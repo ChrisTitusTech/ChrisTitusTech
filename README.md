@@ -20,11 +20,11 @@
 
 | Date | Article |
 | :--- | :--- |
+| Dec 12, 2026 | [Windows is dying](https://christitus.com/windows-is-dying/) |
 | Dec 03, 2026 | [Play Fortnite on Fedora Linux with EAC v2](https://christitus.com/play-fortnite-on-fedora-linux-with-eac-v2/) |
 | Oct 07, 2026 | [Use Firecrawl to Keep Your Website Up to Date](https://christitus.com/firecrawl-agent-website-updates/) |
 | Aug 17, 2026 | [GitHub Copilot App Is Actually Good... Just Not with Copilot](https://christitus.com/github-copilot-on-linux/) |
 | Aug 17, 2026 | [I Rebuilt My Website in Astro - Was It Worth It?](https://christitus.com/i-rebuilt-my-website-in-astro-was-it-worth-it/) |
-| Jul 25, 2026 | [My AI Coding Workflow That Actually Works](https://christitus.com/my-ai-workflow/) |
 
 ## Open Source Activity
 
