@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
+- [Fix PS7 Appx proxy deletion in Temp cleanup and per-user OneDriveSetup lookup](https://github.com/ChrisTitusTech/winutil/pull/5334) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [chore: Update generated dev docs and JSON links](https://github.com/ChrisTitusTech/winutil/pull/5327) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [fix(ci): run unit tests on pull requests](https://github.com/ChrisTitusTech/winutil/pull/5326) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [fix(ci): unblock dependency updates and validate docs builds](https://github.com/ChrisTitusTech/winutil/pull/5325) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 - [Fix Kael Names in MQ](https://github.com/RedGuides/openvanilla/pull/12) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
-- [Make article-only validation and publication faster](https://github.com/ChrisTitusTech/website/pull/398) on [ChrisTitusTech/website](https://github.com/ChrisTitusTech/website)
 
 </td>
 </tr>
