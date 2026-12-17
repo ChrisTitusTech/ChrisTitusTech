@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
-- [Fix PS7 Appx proxy deletion in Temp cleanup and per-user OneDriveSetup lookup](https://github.com/ChrisTitusTech/winutil/pull/5334) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [chore: Update generated dev docs and JSON links](https://github.com/ChrisTitusTech/winutil/pull/5327) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [fix(ci): run unit tests on pull requests](https://github.com/ChrisTitusTech/winutil/pull/5326) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [fix(ci): unblock dependency updates and validate docs builds](https://github.com/ChrisTitusTech/winutil/pull/5325) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [Fix Kael Names in MQ](https://github.com/RedGuides/openvanilla/pull/12) on [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla)
+- [Add CodeRabbit-first end-to-end review loop to pr-readiness](https://github.com/ChrisTitusTech/titstack/pull/8) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
+- [Streamline skills to 8, add Windows validation, and relax local Codex review blocker](https://github.com/ChrisTitusTech/titstack/pull/7) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
+- [fix(features): fix pwsh resolution and fresh-install barriers for CTT PowerShell profile](https://github.com/ChrisTitusTech/winutil/pull/5337) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
+- [Add GitHub repository files and cross-distro Linux hardening script](https://github.com/ChrisTitusTech/secure-linux/pull/7) on [ChrisTitusTech/secure-linux](https://github.com/ChrisTitusTech/secure-linux)
+- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5336) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 
 </td>
 </tr>
