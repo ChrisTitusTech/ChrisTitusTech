@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
+- [Fix multiple block lists error across BLOCK_DIRS](https://github.com/ChrisTitusTech/lg-debloat/pull/11) on [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat)
+- [Detect and install missing Antigravity CLI and Desktop App](https://github.com/ChrisTitusTech/titstack/pull/11) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
+- [Add usage-monitor plugin to default Antigravity install](https://github.com/ChrisTitusTech/titstack/pull/10) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
+- [Enhance pr-readiness review loop with pr-wait watcher and scope guards](https://github.com/ChrisTitusTech/titstack/pull/9) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
 - [Add CodeRabbit-first end-to-end review loop to pr-readiness](https://github.com/ChrisTitusTech/titstack/pull/8) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
-- [Streamline skills to 8, add Windows validation, and relax local Codex review blocker](https://github.com/ChrisTitusTech/titstack/pull/7) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
-- [fix(features): fix pwsh resolution and fresh-install barriers for CTT PowerShell profile](https://github.com/ChrisTitusTech/winutil/pull/5337) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
-- [Add GitHub repository files and cross-distro Linux hardening script](https://github.com/ChrisTitusTech/secure-linux/pull/7) on [ChrisTitusTech/secure-linux](https://github.com/ChrisTitusTech/secure-linux)
-- [chore: Update Sponsors README](https://github.com/ChrisTitusTech/winutil/pull/5336) on [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil)
 
 </td>
 </tr>
