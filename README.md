@@ -34,11 +34,11 @@
 
 ### Active Projects
 
+- [ChrisTitusTech/qwen4-intelb70-setup](https://github.com/ChrisTitusTech/qwen4-intelb70-setup) - Qwen 4 Setup on 32 GB VRAM in Linux
 - [ChrisTitusTech/secure-linux](https://github.com/ChrisTitusTech/secure-linux)
 - [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
 - [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
 - [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
-- [ChrisTitusTech/dungeon-crawler](https://github.com/ChrisTitusTech/dungeon-crawler) - Simple 2D dungeon crawler game
 
 </td>
 <td valign="top" width="50%">
