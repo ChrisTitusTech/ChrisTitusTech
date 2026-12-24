@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
+- [Update rustls to 0.23.49 to resolve 4 Dependabot alerts](https://github.com/ChrisTitusTech/dcuo-overlay/pull/24) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
 - [fix(docs): resolve all Dependabot and npm audit vulnerabilities](https://github.com/ChrisTitusTech/dwm-titus/pull/443) on [ChrisTitusTech/dwm-titus](https://github.com/ChrisTitusTech/dwm-titus)
 - [feat(scripts): support run0 as privilege escalation tool](https://github.com/ChrisTitusTech/linutil/pull/1432) on [ChrisTitusTech/linutil](https://github.com/ChrisTitusTech/linutil)
 - [fix(arch): remove DWM-Titus installer from Arch section](https://github.com/ChrisTitusTech/linutil/pull/1431) on [ChrisTitusTech/linutil](https://github.com/ChrisTitusTech/linutil)
 - [build(deps): consolidate open Dependabot updates](https://github.com/ChrisTitusTech/gettysburg/pull/99) on [ChrisTitusTech/gettysburg](https://github.com/ChrisTitusTech/gettysburg)
-- [Fix multiple block lists error across BLOCK_DIRS](https://github.com/ChrisTitusTech/lg-debloat/pull/11) on [ChrisTitusTech/lg-debloat](https://github.com/ChrisTitusTech/lg-debloat)
 
 </td>
 </tr>
