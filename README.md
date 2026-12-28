@@ -34,22 +34,22 @@
 
 ### Active Projects
 
+- [ChrisTitusTech/steamutil](https://github.com/ChrisTitusTech/steamutil) - Steam Utilities for steamdeck/steamos
 - [ChrisTitusTech/qwen4-intelb70-setup](https://github.com/ChrisTitusTech/qwen4-intelb70-setup) - Qwen 4 Setup on 32 GB VRAM in Linux
 - [ChrisTitusTech/secure-linux](https://github.com/ChrisTitusTech/secure-linux)
 - [ChrisTitusTech/showeq](https://github.com/ChrisTitusTech/showeq) - Highly Modified ShowEQ style Live Linux viewer
 - [ChrisTitusTech/automacros](https://github.com/ChrisTitusTech/automacros) - My Insane Boxing Macros for EQ1
-- [ChrisTitusTech/noobs-blue-infinity](https://github.com/ChrisTitusTech/noobs-blue-infinity) - My Favorite UI based on Blue Infinity
 
 </td>
 <td valign="top" width="50%">
 
 ### Recent Pull Requests
 
+- [Support immutable Linux distros and Linuxbrew while keeping broad compatibility](https://github.com/ChrisTitusTech/mybash/pull/145) on [ChrisTitusTech/mybash](https://github.com/ChrisTitusTech/mybash)
+- [Add Antigravity shared permission grants and usage-monitor install setup](https://github.com/ChrisTitusTech/titstack/pull/13) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
+- [Use Homebrew cask on Linux when available and detect antigravity-app](https://github.com/ChrisTitusTech/titstack/pull/12) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
 - [Fix extended-run patrol stalls, idle holds, and stale-intent restarts](https://github.com/ChrisTitusTech/dcuo-overlay/pull/31) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
 - [Keep move_step resilient to transient None captures and log auth epoch bumps](https://github.com/ChrisTitusTech/dcuo-overlay/pull/30) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
-- [Batch 3: 0x4000000 wait tag, vertical-drift debounce, and target log context](https://github.com/ChrisTitusTech/dcuo-overlay/pull/29) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
-- [Batch 2: heading cooldown, idle observation grace, and per-action conflict tracker](https://github.com/ChrisTitusTech/dcuo-overlay/pull/28) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
-- [Batch 1: background Win-key guard, cancel reasons, and mode-switch pause](https://github.com/ChrisTitusTech/dcuo-overlay/pull/27) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
 
 </td>
 </tr>
