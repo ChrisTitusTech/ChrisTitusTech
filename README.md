@@ -58,11 +58,11 @@
 <details>
 <summary><strong>Recent Stars</strong></summary>
 
+- [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2) - Path of Exile 2 trading app for price checking
 - [ecklf/lg-luma](https://github.com/ecklf/lg-luma) - A native launcher for rooted LG webOS TVs
 - [DerpleDude/rgmercs](https://github.com/DerpleDude/rgmercs) - Lua version of RGMercs Script
 - [RedGuides/openvanilla](https://github.com/RedGuides/openvanilla) - Open Vanilla is a flavor of MacroQuest with features and automation for EverQuest multiboxers
 - [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) - Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.
-- [plausible/analytics](https://github.com/plausible/analytics) - Open source, privacy-first web analytics. Lightweight, cookie-free Google Analytics alternative. Self-hosted or cloud.
 
 </details>
 
