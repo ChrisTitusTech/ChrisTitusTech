@@ -45,11 +45,11 @@
 
 ### Recent Pull Requests
 
+- [fix(fedora): support DNF5 in compile-setup and fedora-upgrade](https://github.com/ChrisTitusTech/linutil/pull/1440) on [ChrisTitusTech/linutil](https://github.com/ChrisTitusTech/linutil)
+- [fix(brave-origin): handle DNF5 repo setup and remove dead uninstall helper](https://github.com/ChrisTitusTech/linutil/pull/1439) on [ChrisTitusTech/linutil](https://github.com/ChrisTitusTech/linutil)
+- [feat(linux): dwm-titus X11 overlay backend, Proton focus tracking, and Nord polish](https://github.com/ChrisTitusTech/Exiled-Exchange-2/pull/1) on [ChrisTitusTech/Exiled-Exchange-2](https://github.com/ChrisTitusTech/Exiled-Exchange-2)
 - [Support immutable Linux distros and Linuxbrew while keeping broad compatibility](https://github.com/ChrisTitusTech/mybash/pull/145) on [ChrisTitusTech/mybash](https://github.com/ChrisTitusTech/mybash)
 - [Add Antigravity shared permission grants and usage-monitor install setup](https://github.com/ChrisTitusTech/titstack/pull/13) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
-- [Use Homebrew cask on Linux when available and detect antigravity-app](https://github.com/ChrisTitusTech/titstack/pull/12) on [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack)
-- [Fix extended-run patrol stalls, idle holds, and stale-intent restarts](https://github.com/ChrisTitusTech/dcuo-overlay/pull/31) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
-- [Keep move_step resilient to transient None captures and log auth epoch bumps](https://github.com/ChrisTitusTech/dcuo-overlay/pull/30) on [ChrisTitusTech/dcuo-overlay](https://github.com/ChrisTitusTech/dcuo-overlay)
 
 </td>
 </tr>
